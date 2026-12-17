@@ -11,7 +11,7 @@ use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationInterface;
 use Drupal\esn_membership_manager\Mail\BlacklistEmail;
 use Drupal\esn_membership_manager\Plugin\Action\BlacklistApplication;
-use Drupal\esn_membership_manager\Service\StripeService;
+use Drupal\esn_membership_manager\Service\MembershipStripeService;
 use Drupal\esn_membership_manager\Utility\ApprovalStatuses;
 use Drupal\omnia\Service\EmailService;
 use Drupal\Tests\esn_membership_manager\Unit\MembershipManagerTestCase;
@@ -34,7 +34,7 @@ class BlacklistApplicationTest extends MembershipManagerTestCase {
     $container->method('get')->willReturnMap([
       ['omnia.email_service', 1, $this->createMock(EmailService::class)],
       ['logger.factory', 1, $this->getLoggerFactoryMock()],
-      ['esn_membership_manager.stripe_service', 1, $this->createMock(StripeService::class)],
+      ['esn_membership_manager.stripe_service', 1, $this->createMock(MembershipStripeService::class)],
     ]);
 
     $action = BlacklistApplication::create($container, [], 'esn_membership_manager_blacklist', []);
@@ -53,7 +53,7 @@ class BlacklistApplicationTest extends MembershipManagerTestCase {
       [],
       $emailService,
       $this->getLoggerFactoryMock(),
-      $this->createMock(StripeService::class));
+      $this->createMock(MembershipStripeService::class));
     $action->execute();
     $this->assertTrue(TRUE);
   }
@@ -78,7 +78,7 @@ class BlacklistApplicationTest extends MembershipManagerTestCase {
       [],
       $this->createMock(EmailService::class),
       $this->getLoggerFactoryMock($logger),
-      $this->createMock(StripeService::class));
+      $this->createMock(MembershipStripeService::class));
 
     $this->expectException(Exception::class);
     $this->expectExceptionMessage('This status cannot be applied.');
@@ -103,7 +103,7 @@ class BlacklistApplicationTest extends MembershipManagerTestCase {
       };
     });
 
-    $stripeService = $this->createMock(StripeService::class);
+    $stripeService = $this->createMock(MembershipStripeService::class);
     $stripeService->expects($this->once())
       ->method('disablePaymentLink')
       ->with('plink_123');
@@ -150,7 +150,7 @@ class BlacklistApplicationTest extends MembershipManagerTestCase {
       };
     });
 
-    $stripeService = $this->createMock(StripeService::class);
+    $stripeService = $this->createMock(MembershipStripeService::class);
     $stripeService->method('disablePaymentLink')
       ->willThrowException(new Exception('Stripe connection lost'));
 
@@ -189,7 +189,7 @@ class BlacklistApplicationTest extends MembershipManagerTestCase {
       [],
       $emailService,
       $this->getLoggerFactoryMock($logger),
-      $this->createMock(StripeService::class));
+      $this->createMock(MembershipStripeService::class));
 
     $this->expectException(Exception::class);
     $this->expectExceptionMessage('Failed to complete blacklisting process');
@@ -203,7 +203,7 @@ class BlacklistApplicationTest extends MembershipManagerTestCase {
       [],
       $this->createMock(EmailService::class),
       $this->getLoggerFactoryMock(),
-      $this->createMock(StripeService::class));
+      $this->createMock(MembershipStripeService::class));
 
     $accountWithPerm = $this->createMock(AccountInterface::class);
     $accountWithPerm->method('hasPermission')->with('blacklist applications')->willReturn(TRUE);

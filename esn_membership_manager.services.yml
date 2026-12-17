@@ -40,7 +40,7 @@ services:
       - '@logger.factory'
 
   esn_membership_manager.stripe_service:
-    class: Drupal\esn_membership_manager\Service\StripeService
+    class: Drupal\esn_membership_manager\Service\MembershipStripeService
     arguments:
       - '@config.factory'
       - '@logger.factory'
@@ -87,3 +87,12 @@ services:
   plugin.manager.membership_dashboard_section:
     class: Drupal\esn_membership_manager\Dashboard\DashboardSectionManager
     parent: default_plugin_manager
+
+  esn_membership_manager.stripe_webhook_subscriber:
+    class: Drupal\esn_membership_manager\EventSubscriber\StripeWebhookSubscriber
+    arguments:
+      - '@plugin.manager.action'
+      - '@entity_type.manager'
+      - '@logger.factory'
+    tags:
+      - { name: event_subscriber }

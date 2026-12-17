@@ -14,7 +14,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationInterface;
 use Drupal\esn_membership_manager\Mail\BlacklistEmail;
-use Drupal\esn_membership_manager\Service\StripeService;
+use Drupal\esn_membership_manager\Service\MembershipStripeService;
 use Drupal\esn_membership_manager\Utility\ApprovalStatuses;
 use Drupal\omnia\Service\EmailService;
 use Exception;
@@ -33,7 +33,7 @@ class BlacklistApplication extends ActionBase implements ContainerFactoryPluginI
 
   protected EmailService $emailService;
   protected LoggerChannelInterface $logger;
-  protected StripeService $stripeService;
+  protected MembershipStripeService $stripeService;
 
   public function __construct(
     array $configuration,
@@ -41,7 +41,7 @@ class BlacklistApplication extends ActionBase implements ContainerFactoryPluginI
     $plugin_definition,
     EmailService $emailService,
     LoggerChannelFactoryInterface $loggerFactory,
-    StripeService $stripeService,
+    MembershipStripeService $stripeService,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
     $this->emailService = $emailService;
@@ -61,7 +61,7 @@ class BlacklistApplication extends ActionBase implements ContainerFactoryPluginI
     /** @var LoggerChannelFactoryInterface $loggerFactory */
     $loggerFactory = $container->get('logger.factory');
 
-    /** @var StripeService $stripeService */
+    /** @var MembershipStripeService $stripeService */
     $stripeService = $container->get('esn_membership_manager.stripe_service');
 
     return new static(

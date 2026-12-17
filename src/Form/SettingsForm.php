@@ -325,14 +325,6 @@ class SettingsForm extends ConfigFormBase {
       '#open' => TRUE,
     ];
 
-    $form['stripe']['stripe_webhook_secret'] = [
-      '#type' => 'textfield',
-      '#title' => $this->t('Stripe Webhook Secret'),
-      '#description' => $this->t('Enter the Stripe Webhook Secret.'),
-      '#default_value' => $membershipSettings->getStripeWebhookSecret(),
-      '#required' => TRUE,
-    ];
-
     $form['stripe']['stripe_price_esncard'] = [
       '#type' => 'textfield',
       '#title' => $this->t('Stripe Price ID for ESNcard'),
@@ -662,7 +654,6 @@ class SettingsForm extends ConfigFormBase {
       ->setGuestPassInstantLimit($form_state->getValue('guest_pass_instant_limit'))
       ->setGuestPassSpecialPerPersonLimit($form_state->getValue('guest_pass_special_per_person_limit'))
       ->setGuestPassSpecialConcurrentLimit($form_state->getValue('guest_pass_special_concurrent_limit'))
-      ->setStripeWebhookSecret($form_state->getValue('stripe_webhook_secret'))
       ->setESNcardPriceID($form_state->getValue('stripe_price_esncard'), FALSE)
       ->setProcessingPriceID($form_state->getValue('stripe_price_processing'), FALSE)
       ->setESNcardPriceID($form_state->getValue('stripe_price_esncard_esner'), TRUE)

@@ -28,7 +28,8 @@ use Drupal\esn_membership_manager\Service\GoogleService;
 use Drupal\Tests\esn_membership_manager\Unit\MembershipManagerTestCase;
 use Exception;
 use GuzzleHttp\Client;
-use GuzzleHttp\Exception\TransferException;
+use GuzzleHttp\Exception\RequestException;
+use GuzzleHttp\Psr7\Request as Psr7Request;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -325,7 +326,7 @@ class AuthenticatedFormBaseTest extends MembershipManagerTestCase {
 
     $this->httpClient->expects($this->once())
       ->method('post')
-      ->willThrowException(new TransferException('Connection refused'));
+      ->willThrowException(new RequestException('Connection refused', new Psr7Request('POST', 'test')));
 
     $this->form->sendCode($form, $formState);
 
@@ -485,7 +486,7 @@ class AuthenticatedFormBaseTest extends MembershipManagerTestCase {
 
     $this->httpClient->expects($this->once())
       ->method('post')
-      ->willThrowException(new TransferException('Timeout'));
+      ->willThrowException(new RequestException('Timeout', new Psr7Request('POST', 'test')));
 
     $this->form->verifyCode($form, $formState);
 

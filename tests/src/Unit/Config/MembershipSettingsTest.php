@@ -73,7 +73,6 @@ class MembershipSettingsTest extends MembershipManagerTestCase {
     $this->assertNull($settings->getGuestPassSpecialPerPersonLimit());
     $this->assertNull($settings->getGuestPassSpecialConcurrentLimit());
 
-    $this->assertNull($settings->getStripeWebhookSecret());
     $this->assertNull($settings->getESNcardPriceID(FALSE));
     $this->assertNull($settings->getESNcardPriceID(TRUE));
     $this->assertNull($settings->getProcessingPriceID(FALSE));
@@ -123,7 +122,6 @@ class MembershipSettingsTest extends MembershipManagerTestCase {
         'guest_pass_special_interval' => '1 month',
         'guest_pass_special_per_person_limit' => 2,
         'guest_pass_special_concurrent_limit' => 10,
-        'stripe_webhook_secret' => 'whsec_12345',
         'stripe_price_esncard' => 'price_card_regular',
         'stripe_price_esncard_esner' => 'price_card_esner',
         'stripe_price_processing' => 'price_proc_regular',
@@ -170,7 +168,6 @@ class MembershipSettingsTest extends MembershipManagerTestCase {
     $this->assertEquals(2, $settings->getGuestPassSpecialPerPersonLimit());
     $this->assertEquals(10, $settings->getGuestPassSpecialConcurrentLimit());
 
-    $this->assertEquals('whsec_12345', $settings->getStripeWebhookSecret());
     $this->assertEquals('price_card_regular', $settings->getESNcardPriceID(FALSE));
     $this->assertEquals('price_card_esner', $settings->getESNcardPriceID(TRUE));
     $this->assertEquals('price_proc_regular', $settings->getProcessingPriceID(FALSE));
@@ -219,7 +216,6 @@ class MembershipSettingsTest extends MembershipManagerTestCase {
       ['guest_pass_special_interval', '2 weeks'],
       ['guest_pass_special_per_person_limit', 3],
       ['guest_pass_special_concurrent_limit', 8],
-      ['stripe_webhook_secret', 'whsec_new'],
       ['stripe_price_esncard', 'price_reg'],
       ['stripe_price_esncard_esner', 'price_esner'],
       ['stripe_price_processing', 'proc_reg'],
@@ -282,7 +278,6 @@ class MembershipSettingsTest extends MembershipManagerTestCase {
     $this->assertSame($settings, $settings->setGuestPassSpecialPerPersonLimit(3));
     $this->assertSame($settings, $settings->setGuestPassSpecialConcurrentLimit(8));
 
-    $this->assertSame($settings, $settings->setStripeWebhookSecret('whsec_new'));
     $this->assertSame($settings, $settings->setESNcardPriceID('price_reg', FALSE));
     $this->assertSame($settings, $settings->setESNcardPriceID('price_esner', TRUE));
     $this->assertSame($settings, $settings->setProcessingPriceID('proc_reg', FALSE));

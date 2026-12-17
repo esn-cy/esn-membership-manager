@@ -17,7 +17,7 @@ use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationInterface;
 use Drupal\esn_membership_manager\Service\ESNcardService;
-use Drupal\esn_membership_manager\Service\StripeService;
+use Drupal\esn_membership_manager\Service\MembershipStripeService;
 use Drupal\esn_membership_manager\Utility\ApprovalStatuses;
 use Exception;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -35,7 +35,7 @@ class MarkApplicationAsPaid extends ActionBase implements ContainerFactoryPlugin
 
   protected Connection $database;
   protected ESNcardService $esncardService;
-  protected StripeService $stripeService;
+  protected MembershipStripeService $stripeService;
   protected LockBackendInterface $lock;
   protected LoggerChannelInterface $logger;
 
@@ -45,7 +45,7 @@ class MarkApplicationAsPaid extends ActionBase implements ContainerFactoryPlugin
     $plugin_definition,
     Connection $database,
     ESNcardService $esncardService,
-    StripeService $stripeService,
+    MembershipStripeService $stripeService,
     LockBackendInterface $lock,
     LoggerChannelFactoryInterface $loggerFactory,
   ) {
@@ -69,7 +69,7 @@ class MarkApplicationAsPaid extends ActionBase implements ContainerFactoryPlugin
     /** @var ESNcardService $esncardService */
     $esncardService = $container->get('esn_membership_manager.esncard_service');
 
-    /** @var StripeService $stripeService */
+    /** @var MembershipStripeService $stripeService */
     $stripeService = $container->get('esn_membership_manager.stripe_service');
 
     /** @var LockBackendInterface $lock */

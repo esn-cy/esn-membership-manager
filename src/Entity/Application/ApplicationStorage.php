@@ -203,6 +203,7 @@ class ApplicationStorage extends EnumBackedEntityStorage {
     $applicationIDs = $this->getQuery()
       ->accessCheck(FALSE)
       ->condition(ApplicationField::ApprovalStatus->value, ApprovalStatuses::Paid, 'CONTAINS')
+      ->condition(ApplicationField::ApprovalStatus->value, '%' . ApprovalStatuses::Issued . '%', 'NOT LIKE')
       ->exists(ApplicationField::FacePhotoFileID->value)
       ->sort(ApplicationField::ESNcardNumber->value)
       ->execute();

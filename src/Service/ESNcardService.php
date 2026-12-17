@@ -25,7 +25,7 @@ class ESNcardService {
   protected Connection $database;
   protected ApplicationStorage $applicationStorage;
   protected LoggerChannelInterface $logger;
-  protected StripeService $stripeService;
+  protected MembershipStripeService $stripeService;
   protected EmailService $emailService;
   protected WeeztixService $weeztixService;
   protected GoogleService $googleService;
@@ -39,7 +39,7 @@ class ESNcardService {
     Connection $database,
     EntityTypeManagerInterface $entityTypeManager,
     LoggerChannelFactoryInterface $loggerFactory,
-    StripeService $stripeService,
+    MembershipStripeService $stripeService,
     EmailService $emailService,
     WeeztixService $weeztixService,
     GoogleService $googleService,

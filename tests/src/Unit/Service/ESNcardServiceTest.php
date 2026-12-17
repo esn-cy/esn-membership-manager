@@ -23,7 +23,7 @@ use Drupal\esn_membership_manager\Mail\BacklogEmail;
 use Drupal\esn_membership_manager\Mail\CardAssignmentEmail;
 use Drupal\esn_membership_manager\Service\ESNcardService;
 use Drupal\esn_membership_manager\Service\GoogleService;
-use Drupal\esn_membership_manager\Service\StripeService;
+use Drupal\esn_membership_manager\Service\MembershipStripeService;
 use Drupal\esn_membership_manager\Service\WeeztixService;
 use Drupal\omnia\Service\EmailService;
 use Drupal\Tests\esn_membership_manager\Unit\MembershipManagerTestCase;
@@ -80,7 +80,7 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     $applicationStorage->method('getBacklogged')->willReturn([]);
 
     $loggerFactory = $this->getLoggerFactoryMock();
-    $stripeService = $this->createMock(StripeService::class);
+    $stripeService = $this->createMock(MembershipStripeService::class);
     $emailService = $this->createMock(EmailService::class);
     $weeztixService = $this->createMock(WeeztixService::class);
     $googleService = $this->createMock(GoogleService::class);
@@ -158,7 +158,7 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($applicationStorage);
 
     $loggerFactory = $this->getLoggerFactoryMock();
-    $stripeService = $this->createMock(StripeService::class);
+    $stripeService = $this->createMock(MembershipStripeService::class);
     $emailService = $this->createMock(EmailService::class);
     $weeztixService = $this->createMock(WeeztixService::class);
     $googleService = $this->createMock(GoogleService::class);
@@ -285,7 +285,7 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
       $database,
       $entityTypeManager,
       $loggerFactory,
-      $this->createMock(StripeService::class),
+      $this->createMock(MembershipStripeService::class),
       $this->createMock(EmailService::class),
       $this->createMock(WeeztixService::class),
       $this->createMock(GoogleService::class),
@@ -337,7 +337,7 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
       $database,
       $entityTypeManager,
       $loggerFactory,
-      $this->createMock(StripeService::class),
+      $this->createMock(MembershipStripeService::class),
       $emailService,
       $this->createMock(WeeztixService::class),
       $this->createMock(GoogleService::class),
@@ -382,7 +382,7 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
       $database,
       $entityTypeManager,
       $loggerFactory,
-      $this->createMock(StripeService::class),
+      $this->createMock(MembershipStripeService::class),
       $emailService,
       $this->createMock(WeeztixService::class),
       $this->createMock(GoogleService::class),
@@ -417,7 +417,7 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
       $database,
       $entityTypeManager,
       $loggerFactory,
-      $this->createMock(StripeService::class),
+      $this->createMock(MembershipStripeService::class),
       $this->createMock(EmailService::class),
       $this->createMock(WeeztixService::class),
       $this->createMock(GoogleService::class),
@@ -443,7 +443,7 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     $entityTypeManager->method('getStorage')->willReturn($this->createMock(ApplicationStorage::class));
     $loggerFactory = $this->getLoggerFactoryMock();
 
-    $stripeService = $this->createMock(StripeService::class);
+    $stripeService = $this->createMock(MembershipStripeService::class);
     $emailService = $this->createMock(EmailService::class);
     $weeztixService = $this->createMock(WeeztixService::class);
     $googleService = $this->createMock(GoogleService::class);
@@ -487,7 +487,7 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     $entityTypeManager->method('getStorage')->willReturn($this->createMock(ApplicationStorage::class));
     $loggerFactory = $this->getLoggerFactoryMock();
 
-    $stripeService = $this->createMock(StripeService::class);
+    $stripeService = $this->createMock(MembershipStripeService::class);
     $stripeService->expects($this->once())
       ->method('getPriceAmount')
       ->with(TRUE) // ESN Volunteer is an ESNer
@@ -562,7 +562,7 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     $entityTypeManager->method('getStorage')->willReturn($this->createMock(ApplicationStorage::class));
     $loggerFactory = $this->getLoggerFactoryMock();
 
-    $stripeService = $this->createMock(StripeService::class);
+    $stripeService = $this->createMock(MembershipStripeService::class);
     $stripeService->expects($this->never())->method('getPriceAmount');
 
     $googleService = $this->createMock(GoogleService::class);
@@ -648,7 +648,7 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
       $database,
       $entityTypeManager,
       $loggerFactory,
-      $this->createMock(StripeService::class),
+      $this->createMock(MembershipStripeService::class),
       $this->createMock(EmailService::class),
       $this->createMock(WeeztixService::class),
       $this->createMock(GoogleService::class),
@@ -732,7 +732,7 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
       $database,
       $entityTypeManager,
       $this->getLoggerFactoryMock(),
-      $this->createMock(StripeService::class),
+      $this->createMock(MembershipStripeService::class),
       $this->createMock(EmailService::class),
       $this->createMock(WeeztixService::class),
       $this->createMock(GoogleService::class),
@@ -809,7 +809,7 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
       $database,
       $entityTypeManager,
       $loggerFactory,
-      $this->createMock(StripeService::class),
+      $this->createMock(MembershipStripeService::class),
       $this->createMock(EmailService::class),
       $this->createMock(WeeztixService::class),
       $this->createMock(GoogleService::class),
@@ -832,7 +832,7 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     $entityTypeManager->method('getStorage')->willReturn($this->createMock(ApplicationStorage::class));
     $loggerFactory = $this->getLoggerFactoryMock();
 
-    $stripeService = $this->createMock(StripeService::class);
+    $stripeService = $this->createMock(MembershipStripeService::class);
     $stripeService->expects($this->once())
       ->method('getPriceAmount')
       ->with(FALSE)
@@ -890,7 +890,7 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     $entityTypeManager->method('getStorage')->willReturn($this->createMock(ApplicationStorage::class));
     $loggerFactory = $this->getLoggerFactoryMock();
 
-    $stripeService = $this->createMock(StripeService::class);
+    $stripeService = $this->createMock(MembershipStripeService::class);
     $stripeService->expects($this->once())
       ->method('getPriceAmount')
       ->willThrowException(new Exception('Stripe API network timeout'));

@@ -181,15 +181,6 @@ class MembershipSettings extends SettingsBase {
     return $this;
   }
 
-  public function getStripeWebhookSecret(): ?string {
-    return $this->config->get('stripe_webhook_secret');
-  }
-
-  public function setStripeWebhookSecret(string $value): self {
-    $this->config->set('stripe_webhook_secret', $value);
-    return $this;
-  }
-
   public function getESNcardPriceID(bool $isESNer): ?string {
     if ($isESNer) {
       return $this->config->get('stripe_price_esncard_esner');

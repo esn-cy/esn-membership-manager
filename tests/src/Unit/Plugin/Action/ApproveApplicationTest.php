@@ -18,7 +18,7 @@ use Drupal\esn_membership_manager\Entity\Application\ApplicationInterface;
 use Drupal\esn_membership_manager\Mail\BothApprovalEmail;
 use Drupal\esn_membership_manager\Mail\PassApprovalEmail;
 use Drupal\esn_membership_manager\Plugin\Action\ApproveApplication;
-use Drupal\esn_membership_manager\Service\StripeService;
+use Drupal\esn_membership_manager\Service\MembershipStripeService;
 use Drupal\esn_membership_manager\Service\WeeztixService;
 use Drupal\esn_membership_manager\Utility\ApprovalStatuses;
 use Drupal\omnia\Service\EmailService;
@@ -70,7 +70,7 @@ class ApproveApplicationTest extends MembershipManagerTestCase {
     $container->method('get')->willReturnMap([
       ['config.factory', 1, $this->getTestConfigFactory()],
       ['database', 1, $this->createMock(Connection::class)],
-      ['esn_membership_manager.stripe_service', 1, $this->createMock(StripeService::class)],
+      ['esn_membership_manager.stripe_service', 1, $this->createMock(MembershipStripeService::class)],
       ['omnia.email_service', 1, $this->createMock(EmailService::class)],
       ['esn_membership_manager.weeztix_service', 1, $this->createMock(WeeztixService::class)],
       ['logger.factory', 1, $this->getLoggerFactoryMock()],
@@ -88,7 +88,7 @@ class ApproveApplicationTest extends MembershipManagerTestCase {
       [], 'approve_id', [],
       $this->getTestConfigFactory(),
       $this->createMock(Connection::class),
-      $this->createMock(StripeService::class),
+      $this->createMock(MembershipStripeService::class),
       $this->createMock(EmailService::class),
       $this->createMock(WeeztixService::class),
       $this->getLoggerFactoryMock(),
@@ -106,7 +106,7 @@ class ApproveApplicationTest extends MembershipManagerTestCase {
       [], 'approve_id', [],
       $this->getTestConfigFactory(),
       $this->createMock(Connection::class),
-      $this->createMock(StripeService::class),
+      $this->createMock(MembershipStripeService::class),
       $this->createMock(EmailService::class),
       $this->createMock(WeeztixService::class),
       $this->getLoggerFactoryMock(),
@@ -138,7 +138,7 @@ class ApproveApplicationTest extends MembershipManagerTestCase {
       [], 'approve_id', [],
       $this->getTestConfigFactory(),
       $this->createMock(Connection::class),
-      $this->createMock(StripeService::class),
+      $this->createMock(MembershipStripeService::class),
       $this->createMock(EmailService::class),
       $this->createMock(WeeztixService::class),
       $this->getLoggerFactoryMock($logger),
@@ -177,7 +177,7 @@ class ApproveApplicationTest extends MembershipManagerTestCase {
       [], 'approve_id', [],
       $this->getTestConfigFactory(),
       $database,
-      $this->createMock(StripeService::class),
+      $this->createMock(MembershipStripeService::class),
       $this->createMock(EmailService::class),
       $this->createMock(WeeztixService::class),
       $this->getLoggerFactoryMock($logger),
@@ -218,7 +218,7 @@ class ApproveApplicationTest extends MembershipManagerTestCase {
       [], 'approve_id', [],
       $this->getTestConfigFactory(),
       $database,
-      $this->createMock(StripeService::class),
+      $this->createMock(MembershipStripeService::class),
       $this->createMock(EmailService::class),
       $this->createMock(WeeztixService::class),
       $this->getLoggerFactoryMock($logger),
@@ -252,7 +252,7 @@ class ApproveApplicationTest extends MembershipManagerTestCase {
     $database->method('select')->willReturn($select);
 
     $stripeException = $this->getMockForAbstractClass(ApiErrorException::class, ['Stripe network down']);
-    $stripeService = $this->createMock(StripeService::class);
+    $stripeService = $this->createMock(MembershipStripeService::class);
     $stripeService->method('createApplicationPaymentLink')
       ->with('504', FALSE) // Erasmus Student is NOT an ESNer
       ->willThrowException($stripeException);
@@ -302,7 +302,7 @@ class ApproveApplicationTest extends MembershipManagerTestCase {
     $select->method('execute')->willReturn($stmt);
     $database->method('select')->willReturn($select);
 
-    $stripeService = $this->createMock(StripeService::class);
+    $stripeService = $this->createMock(MembershipStripeService::class);
     $stripeService->method('createApplicationPaymentLink')
       ->with('505', TRUE) // ESN Alumnus IS an ESNer
       ->willReturn(NULL);
@@ -371,7 +371,7 @@ class ApproveApplicationTest extends MembershipManagerTestCase {
     $paymentLinkMock = new PaymentLink('plink_xyz');
     $paymentLinkMock->url = 'https://buy.stripe.com/test_payment_link';
 
-    $stripeService = $this->createMock(StripeService::class);
+    $stripeService = $this->createMock(MembershipStripeService::class);
     $stripeService->method('createApplicationPaymentLink')
       ->with('506', TRUE)
       ->willReturn($paymentLinkMock);
@@ -475,7 +475,7 @@ class ApproveApplicationTest extends MembershipManagerTestCase {
       [], 'approve_id', [],
       $configFactory,
       $this->createMock(Connection::class),
-      $this->createMock(StripeService::class),
+      $this->createMock(MembershipStripeService::class),
       $emailService,
       $weeztixService,
       $this->getLoggerFactoryMock(),
@@ -510,7 +510,7 @@ class ApproveApplicationTest extends MembershipManagerTestCase {
       [], 'approve_id', [],
       $this->getTestConfigFactory(),
       $this->createMock(Connection::class),
-      $this->createMock(StripeService::class),
+      $this->createMock(MembershipStripeService::class),
       $this->createMock(EmailService::class),
       $this->createMock(WeeztixService::class),
       $this->getLoggerFactoryMock($logger),
@@ -527,7 +527,7 @@ class ApproveApplicationTest extends MembershipManagerTestCase {
       [], 'approve_id', [],
       $this->getTestConfigFactory(),
       $this->createMock(Connection::class),
-      $this->createMock(StripeService::class),
+      $this->createMock(MembershipStripeService::class),
       $this->createMock(EmailService::class),
       $this->createMock(WeeztixService::class),
       $this->getLoggerFactoryMock(),

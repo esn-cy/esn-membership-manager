@@ -5,13 +5,11 @@ namespace Drupal\esn_membership_manager\Service;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\esn_membership_manager\Config\MembershipSettings;
-use Drupal\omnia\Service\StripeServiceBase;
+use Drupal\omnia\Service\StripeService;
 use Exception;
-use Stripe\Event;
 use Stripe\PaymentLink;
-use Symfony\Component\HttpFoundation\Request;
 
-class StripeService extends StripeServiceBase {
+class MembershipStripeService extends StripeService {
 
   protected MembershipSettings $membershipSettings;
 
@@ -48,24 +46,7 @@ class StripeService extends StripeServiceBase {
       $prices[] = ['price' => $priceIDs['processing'], 'quantity' => 1];
     }
 
-    return $this->createPaymentLink($prices, ['application_id' => (string) $applicationID]);
-  }
-
-  /**
-   * Creates a webhook event out of a request.
-   *
-   * @param Request $request The request to be processed.
-   *
-   * @throws Exception
-   */
-  public function createApplicationWebhookEvent(Request $request): ?Event {
-    $webhookSecret = $this->membershipSettings->getStripeWebhookSecret();
-    if (empty($webhookSecret)) {
-      $this->logger->error('Stripe Webhook Key not set in the module configuration.');
-      throw new Exception('Stripe Webhook Key not set in the module configuration.');
-    }
-
-    return $this->createWebhookEvent($request, $webhookSecret);
+    return $this->createPaymentLink($prices, 'esn_membership_manager', ['application_id' => (string) $applicationID]);
   }
 
   protected function getPriceIDs(bool $isESNer): array {

@@ -6,18 +6,17 @@ namespace Drupal\Tests\esn_membership_manager\Unit\Service;
 
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\esn_membership_manager\Config\MembershipSettings;
-use Drupal\esn_membership_manager\Service\StripeService;
+use Drupal\esn_membership_manager\Service\MembershipStripeService;
+use Drupal\omnia\Config\OmniaSettings;
 use Drupal\Tests\esn_membership_manager\Unit\MembershipManagerTestCase;
 use Exception;
-use Stripe\Event;
 use Stripe\PaymentLink;
 use Stripe\Price;
-use Symfony\Component\HttpFoundation\Request;
 
 /**
- * Tests for StripeService.
+ * Tests for MembershipStripeService.
  *
- * @covers       \Drupal\esn_membership_manager\Service\StripeService
+ * @covers       \Drupal\esn_membership_manager\Service\MembershipStripeService
  * @uses         \Drupal\esn_membership_manager\Config\MembershipSettings
  * @group esn_membership_manager
  * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
@@ -29,6 +28,7 @@ class StripeServiceTest extends MembershipManagerTestCase {
    */
   public function testCreateApplicationPaymentLinkFailsWhenPriceNotConfigured(): void {
     $configFactory = $this->getConfigFactoryStub([
+      OmniaSettings::getConfigName() => [],
       MembershipSettings::getConfigName() => [
         'stripe_price_esncard' => NULL,
       ],
@@ -40,7 +40,7 @@ class StripeServiceTest extends MembershipManagerTestCase {
       ->with('Stripe Price ID for ESNcard is not configured.');
     $loggerFactory = $this->getLoggerFactoryMock($logger);
 
-    $service = new StripeService($configFactory, $loggerFactory);
+    $service = new MembershipStripeService($configFactory, $loggerFactory);
     $result = $service->createApplicationPaymentLink(123, FALSE);
 
     $this->assertNull($result);
@@ -51,6 +51,7 @@ class StripeServiceTest extends MembershipManagerTestCase {
    */
   public function testCreateApplicationPaymentLinkSuccessWithProcessingFee(): void {
     $configFactory = $this->getConfigFactoryStub([
+      OmniaSettings::getConfigName() => [],
       MembershipSettings::getConfigName() => [
         'stripe_price_esncard' => 'price_card_regular',
         'stripe_price_processing' => 'price_proc_regular',
@@ -60,7 +61,7 @@ class StripeServiceTest extends MembershipManagerTestCase {
 
     $mockPaymentLink = new PaymentLink('plink_test123');
 
-    $service = $this->getMockBuilder(StripeService::class)
+    $service = $this->getMockBuilder(MembershipStripeService::class)
       ->setConstructorArgs([$configFactory, $loggerFactory])
       ->onlyMethods(['createPaymentLink'])
       ->getMock();
@@ -72,6 +73,7 @@ class StripeServiceTest extends MembershipManagerTestCase {
           ['price' => 'price_card_regular', 'quantity' => 1],
           ['price' => 'price_proc_regular', 'quantity' => 1],
         ],
+        'esn_membership_manager',
         ['application_id' => '456'],
       )
       ->willReturn($mockPaymentLink);
@@ -85,6 +87,7 @@ class StripeServiceTest extends MembershipManagerTestCase {
    */
   public function testCreateApplicationPaymentLinkForEsnerFallback(): void {
     $configFactory = $this->getConfigFactoryStub([
+      OmniaSettings::getConfigName() => [],
       MembershipSettings::getConfigName() => [
         'stripe_price_esncard' => 'price_card_fallback',
         'stripe_price_esncard_esner' => NULL,
@@ -96,7 +99,7 @@ class StripeServiceTest extends MembershipManagerTestCase {
 
     $mockPaymentLink = new PaymentLink('plink_esner');
 
-    $service = $this->getMockBuilder(StripeService::class)
+    $service = $this->getMockBuilder(MembershipStripeService::class)
       ->setConstructorArgs([$configFactory, $loggerFactory])
       ->onlyMethods(['createPaymentLink'])
       ->getMock();
@@ -107,6 +110,7 @@ class StripeServiceTest extends MembershipManagerTestCase {
         [
           ['price' => 'price_card_fallback', 'quantity' => 1],
         ],
+        'esn_membership_manager',
         ['application_id' => '789'],
       )
       ->willReturn($mockPaymentLink);
@@ -115,61 +119,12 @@ class StripeServiceTest extends MembershipManagerTestCase {
     $this->assertSame($mockPaymentLink, $result);
   }
 
-  public function testCreateApplicationWebhookEventThrowsWhenSecretMissing(): void {
-    $configFactory = $this->getConfigFactoryStub([
-      MembershipSettings::getConfigName() => [
-        'stripe_webhook_secret' => NULL,
-      ],
-    ]);
-
-    $logger = $this->createMock(LoggerChannelInterface::class);
-    $logger->expects($this->once())
-      ->method('error')
-      ->with('Stripe Webhook Key not set in the module configuration.');
-    $loggerFactory = $this->getLoggerFactoryMock($logger);
-
-    $service = new StripeService($configFactory, $loggerFactory);
-    $request = new Request();
-
-    $this->expectException(Exception::class);
-    $this->expectExceptionMessage('Stripe Webhook Key not set in the module configuration.');
-
-    $service->createApplicationWebhookEvent($request);
-  }
-
-  /**
-   * @throws Exception
-   */
-  public function testCreateApplicationWebhookEventSuccess(): void {
-    $configFactory = $this->getConfigFactoryStub([
-      MembershipSettings::getConfigName() => [
-        'stripe_webhook_secret' => 'whsec_valid_123',
-      ],
-    ]);
-    $loggerFactory = $this->getLoggerFactoryMock();
-
-    $service = $this->getMockBuilder(StripeService::class)
-      ->setConstructorArgs([$configFactory, $loggerFactory])
-      ->onlyMethods(['createWebhookEvent'])
-      ->getMock();
-
-    $request = new Request([], [], [], [], [], [], '{"type": "checkout.session.completed"}');
-    $expectedEvent = new Event('evt_123');
-
-    $service->expects($this->once())
-      ->method('createWebhookEvent')
-      ->with($request, 'whsec_valid_123')
-      ->willReturn($expectedEvent);
-
-    $result = $service->createApplicationWebhookEvent($request);
-    $this->assertSame($expectedEvent, $result);
-  }
-
   /**
    * @throws Exception
    */
   public function testGetPriceAmountCalculatesCorrectTotal(): void {
     $configFactory = $this->getConfigFactoryStub([
+      OmniaSettings::getConfigName() => [],
       MembershipSettings::getConfigName() => [
         'stripe_price_esncard' => 'price_esn_15',
         'stripe_price_processing' => 'price_fee_1_5',
@@ -177,7 +132,7 @@ class StripeServiceTest extends MembershipManagerTestCase {
     ]);
     $loggerFactory = $this->getLoggerFactoryMock();
 
-    $service = $this->getMockBuilder(StripeService::class)
+    $service = $this->getMockBuilder(MembershipStripeService::class)
       ->setConstructorArgs([$configFactory, $loggerFactory])
       ->onlyMethods(['getPrice'])
       ->getMock();
@@ -204,13 +159,14 @@ class StripeServiceTest extends MembershipManagerTestCase {
    */
   public function testGetPriceAmountReturnsNullWhenEsnCardPriceNotFound(): void {
     $configFactory = $this->getConfigFactoryStub([
+      OmniaSettings::getConfigName() => [],
       MembershipSettings::getConfigName() => [
         'stripe_price_esncard' => 'price_missing',
       ],
     ]);
     $loggerFactory = $this->getLoggerFactoryMock();
 
-    $service = $this->getMockBuilder(StripeService::class)
+    $service = $this->getMockBuilder(MembershipStripeService::class)
       ->setConstructorArgs([$configFactory, $loggerFactory])
       ->onlyMethods(['getPrice'])
       ->getMock();
@@ -229,6 +185,7 @@ class StripeServiceTest extends MembershipManagerTestCase {
    */
   public function testGetPriceAmountReturnsNullWhenProcessingFeeNotFound(): void {
     $configFactory = $this->getConfigFactoryStub([
+      OmniaSettings::getConfigName() => [],
       MembershipSettings::getConfigName() => [
         'stripe_price_esncard' => 'price_card_exists',
         'stripe_price_processing' => 'price_proc_missing',
@@ -236,7 +193,7 @@ class StripeServiceTest extends MembershipManagerTestCase {
     ]);
     $loggerFactory = $this->getLoggerFactoryMock();
 
-    $service = $this->getMockBuilder(StripeService::class)
+    $service = $this->getMockBuilder(MembershipStripeService::class)
       ->setConstructorArgs([$configFactory, $loggerFactory])
       ->onlyMethods(['getPrice'])
       ->getMock();

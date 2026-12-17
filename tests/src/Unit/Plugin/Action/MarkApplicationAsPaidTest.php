@@ -14,7 +14,7 @@ use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationInterface;
 use Drupal\esn_membership_manager\Plugin\Action\MarkApplicationAsPaid;
 use Drupal\esn_membership_manager\Service\ESNcardService;
-use Drupal\esn_membership_manager\Service\StripeService;
+use Drupal\esn_membership_manager\Service\MembershipStripeService;
 use Drupal\esn_membership_manager\Utility\ApprovalStatuses;
 use Drupal\Tests\esn_membership_manager\Unit\MembershipManagerTestCase;
 use Exception;
@@ -34,7 +34,7 @@ class MarkApplicationAsPaidTest extends MembershipManagerTestCase {
 
   private ESNcardService $esncardService;
 
-  private StripeService $stripeService;
+  private MembershipStripeService $stripeService;
 
   private LockBackendInterface $lock;
 
@@ -45,7 +45,7 @@ class MarkApplicationAsPaidTest extends MembershipManagerTestCase {
 
     $this->database = $this->createMock(Connection::class);
     $this->esncardService = $this->createMock(ESNcardService::class);
-    $this->stripeService = $this->createMock(StripeService::class);
+    $this->stripeService = $this->createMock(MembershipStripeService::class);
     $this->lock = $this->createMock(LockBackendInterface::class);
     $this->logger = $this->createMock(LoggerChannelInterface::class);
   }

@@ -20,7 +20,7 @@ use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationInterface;
 use Drupal\esn_membership_manager\Mail\BothApprovalEmail;
 use Drupal\esn_membership_manager\Mail\PassApprovalEmail;
-use Drupal\esn_membership_manager\Service\StripeService;
+use Drupal\esn_membership_manager\Service\MembershipStripeService;
 use Drupal\esn_membership_manager\Service\WeeztixService;
 use Drupal\esn_membership_manager\Utility\ApprovalStatuses;
 use Drupal\omnia\Service\EmailService;
@@ -41,7 +41,7 @@ class ApproveApplication extends ActionBase implements ContainerFactoryPluginInt
 
   protected MembershipSettings $membershipSettings;
   protected Connection $database;
-  protected StripeService $stripeService;
+  protected MembershipStripeService $stripeService;
   protected EmailService $emailService;
   protected WeeztixService $weeztixService;
   protected LoggerChannelInterface $logger;
@@ -52,7 +52,7 @@ class ApproveApplication extends ActionBase implements ContainerFactoryPluginInt
     $plugin_definition,
     ConfigFactoryInterface $configFactory,
     Connection $database,
-    StripeService $stripeService,
+    MembershipStripeService $stripeService,
     EmailService $emailService,
     WeeztixService $weeztixService,
     LoggerChannelFactoryInterface $loggerFactory,
@@ -78,7 +78,7 @@ class ApproveApplication extends ActionBase implements ContainerFactoryPluginInt
     /** @var Connection $database */
     $database = $container->get('database');
 
-    /** @var StripeService $stripeService */
+    /** @var MembershipStripeService $stripeService */
     $stripeService = $container->get('esn_membership_manager.stripe_service');
 
     /** @var EmailService $emailService */

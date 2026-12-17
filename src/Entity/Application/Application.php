@@ -10,7 +10,7 @@ use Drupal\esn_membership_manager\Config\MembershipSettings;
 use Drupal\esn_membership_manager\Entity\GuestPass\GuestPassStorage;
 use Drupal\esn_membership_manager\Service\FileService;
 use Drupal\esn_membership_manager\Service\GoogleService;
-use Drupal\esn_membership_manager\Service\StripeService;
+use Drupal\esn_membership_manager\Service\MembershipStripeService;
 use Drupal\esn_membership_manager\Utility\ApprovalStatuses;
 use Drupal\file\FileInterface;
 use Drupal\omnia\Entity\EnumBackedEntityBase;
@@ -48,7 +48,7 @@ class Application extends EnumBackedEntityBase implements ApplicationInterface {
     $logger = Drupal::service('logger.factory')->get('esn_membership_manager');
     /** @var FileService $fileService */
     $fileService = Drupal::service('esn_membership_manager.file_service');
-    /** @var StripeService $stripeService */
+    /** @var MembershipStripeService $stripeService */
     $stripeService = Drupal::service('esn_membership_manager.stripe_service');
     /** @var GoogleService $googleService */
     $googleService = Drupal::service('esn_membership_manager.google_service');

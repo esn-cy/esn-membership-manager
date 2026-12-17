@@ -21,7 +21,7 @@ use Drupal\esn_membership_manager\Entity\GuestPass\GuestPassStorage;
 use Drupal\esn_membership_manager\Object\Status;
 use Drupal\esn_membership_manager\Service\FileService;
 use Drupal\esn_membership_manager\Service\GoogleService;
-use Drupal\esn_membership_manager\Service\StripeService;
+use Drupal\esn_membership_manager\Service\MembershipStripeService;
 use Drupal\file\FileInterface;
 use Drupal\Tests\esn_membership_manager\Unit\MembershipManagerTestCase;
 use Exception;
@@ -97,7 +97,7 @@ class ApplicationTest extends MembershipManagerTestCase {
       ->with('membership://42');
     $this->container->set('esn_membership_manager.file_service', $fileService);
 
-    $stripeService = $this->createMock(StripeService::class);
+    $stripeService = $this->createMock(MembershipStripeService::class);
     $stripeService->expects($this->once())
       ->method('disablePaymentLink')
       ->with('plink_123');
@@ -193,7 +193,7 @@ class ApplicationTest extends MembershipManagerTestCase {
     $fileService->expects($this->never())->method('deleteDirectory');
     $this->container->set('esn_membership_manager.file_service', $fileService);
 
-    $stripeService = $this->createMock(StripeService::class);
+    $stripeService = $this->createMock(MembershipStripeService::class);
     $stripeService->expects($this->never())->method('disablePaymentLink');
     $this->container->set('esn_membership_manager.stripe_service', $stripeService);
 
@@ -262,7 +262,7 @@ class ApplicationTest extends MembershipManagerTestCase {
     $fileService = $this->createMock(FileService::class);
     $this->container->set('esn_membership_manager.file_service', $fileService);
 
-    $stripeService = $this->createMock(StripeService::class);
+    $stripeService = $this->createMock(MembershipStripeService::class);
     $this->container->set('esn_membership_manager.stripe_service', $stripeService);
 
     $googleService = $this->createMock(GoogleService::class);
@@ -333,7 +333,7 @@ class ApplicationTest extends MembershipManagerTestCase {
     $fileService = $this->createMock(FileService::class);
     $this->container->set('esn_membership_manager.file_service', $fileService);
 
-    $stripeService = $this->createMock(StripeService::class);
+    $stripeService = $this->createMock(MembershipStripeService::class);
     $this->container->set('esn_membership_manager.stripe_service', $stripeService);
 
     $googleService = $this->createMock(GoogleService::class);
@@ -407,7 +407,7 @@ class ApplicationTest extends MembershipManagerTestCase {
     $fileService = $this->createMock(FileService::class);
     $this->container->set('esn_membership_manager.file_service', $fileService);
 
-    $stripeService = $this->createMock(StripeService::class);
+    $stripeService = $this->createMock(MembershipStripeService::class);
     $stripeService->expects($this->once())
       ->method('disablePaymentLink')
       ->with('plink_failed_guest');
