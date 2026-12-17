@@ -94,6 +94,7 @@ class ViewApplicationsForm extends FormBase {
     $sortOrder = $params->get('sort_order', 'DESC');
 
     $form['#attached']['library'][] = 'core/drupal.dialog.ajax';
+    $form['#attached']['library'][] = 'esn_membership_manager/modal_fix';
 
     $form['filters'] = [
       '#type' => 'details',

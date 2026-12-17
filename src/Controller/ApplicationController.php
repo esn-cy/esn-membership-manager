@@ -232,6 +232,7 @@ class ApplicationController extends ControllerBase {
         'proof' => $proofURL,
         'id' => $idURL,
         'photo' => $photoURL,
+        'esncard' => Url::fromRoute('esn_membership_manager.esncard_view', ['id' => $id])->toString(),
       ],
       '#permissions' => [
         'edit' => $this->currentUser()->hasPermission('edit applications'),

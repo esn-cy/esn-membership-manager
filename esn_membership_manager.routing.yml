@@ -235,8 +235,16 @@ esn_membership_manager.privacy_policy:
   requirements:
     _access: 'TRUE'
 
+esn_membership_manager.admin:
+  path: '/admin/omnia/memberships'
+  defaults:
+    _controller: '\Drupal\system\Controller\SystemController::systemAdminMenuBlockPage'
+    _title: 'Memberships'
+  requirements:
+    _permission: 'view applications+view guest passes+manage esncard numbers+manage module settings'
+
 esn_membership_manager.view_applications:
-  path: '/memberships/applications'
+  path: '/admin/omnia/memberships/applications'
   defaults:
     _form: '\Drupal\esn_membership_manager\Form\ViewApplicationsForm'
     _title: 'View Applications'
@@ -244,7 +252,7 @@ esn_membership_manager.view_applications:
     _permission: 'view applications'
 
 esn_membership_manager.view_guest_passes:
-  path: '/memberships/guest-passes'
+  path: '/admin/omnia/memberships/guest-passes'
   defaults:
     _form: '\Drupal\esn_membership_manager\Form\ViewGuestPassesForm'
     _title: 'View Guest Passes'
@@ -252,17 +260,15 @@ esn_membership_manager.view_guest_passes:
     _permission: 'view guest passes'
 
 esn_membership_manager.manage_esncard_numbers:
-  path: '/memberships/manage-esncard-numbers'
+  path: '/admin/omnia/memberships/esncard-numbers'
   defaults:
     _form: '\Drupal\esn_membership_manager\Form\ESNcardNumberForm'
     _title: 'Bulk Insert ESNcards'
   requirements:
     _permission: 'manage esncard numbers'
-  options:
-    _admin_route: FALSE
 
 esn_membership_manager.settings:
-  path: '/admin/config/system/esn-membership-manager'
+  path: '/admin/omnia/memberships/settings'
   defaults:
     _form: '\Drupal\esn_membership_manager\Form\SettingsForm'
     _title: 'ESN Membership Manager Settings'
@@ -306,25 +312,27 @@ esn_membership_manager.file_preview:
         type: entity:file
 
 esn_membership_manager.application_view:
-  path: '/memberships/application/{id}/view'
+  path: '/admin/omnia/memberships/applications/{id}'
   defaults:
     _controller: '\Drupal\esn_membership_manager\Controller\ApplicationController::viewApplication'
     _title: 'View Application'
   requirements:
     _permission: 'view applications'
+    id: '\d+'
   methods: [ GET, POST ]
 
 esn_membership_manager.esncard_view:
-  path: '/memberships/applications/{id}/esncard'
+  path: '/admin/omnia/memberships/applications/{id}/esncard'
   defaults:
     _controller: '\Drupal\esn_membership_manager\Controller\ApplicationController::viewESNcard'
     _title: 'View ESNcard'
   requirements:
     _permission: 'view applications'
+    id: '\d+'
   methods: [ GET ]
 
 esn_membership_manager.face_pdf:
-  path: '/memberships/applications/face-pdf'
+  path: '/admin/omnia/memberships/applications/face-pdf'
   defaults:
     _controller: '\Drupal\esn_membership_manager\Controller\ApplicationController::generateFacePDF'
     _title: 'Generate ESNcard Pictures PDF'

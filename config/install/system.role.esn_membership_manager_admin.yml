@@ -7,6 +7,9 @@ id: esn_membership_manager_admin
 label: ESN Membership Manager Administrator
 is_Admin: true
 permissions:
+  - 'access administration pages'
+  - 'access toolbar'
+  - 'view the administration theme'
   - 'view applications'
   - 'edit applications'
   - 'approve applications'

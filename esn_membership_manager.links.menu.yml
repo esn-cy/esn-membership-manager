@@ -27,51 +27,63 @@ esn_membership_manager.dashboard:
   route_name: esn_membership_manager.dashboard
   weight: 3
 
-esn_membership_manager.view_applications:
-  title: "View Applications"
-  description: "View all applications"
-  parent: esn_membership_manager.category
-  route_name: esn_membership_manager.view_applications
-  weight: 4
-  options:
-    _permission: "view applications"
-
-esn_membership_manager.view_guest_passes:
-  title: "View Guest Passes"
-  description: "View all guest passes"
-  parent: esn_membership_manager.category
-  route_name: esn_membership_manager.view_guest_passes
-  weight: 5
-  options:
-    _permission: "view guest passes"
-
-esn_membership_manager.manage_esncard_numbers:
-  title: "Manage ESNcard Numbers"
-  description: "Manage available ESNcard numbers for distribution"
-  parent: esn_membership_manager.category
-  route_name: esn_membership_manager.manage_esncard_numbers
-  weight: 7
-  options:
-    _permission: "manage esncard numbers"
-
 esn_membership_manager.terms_of_service:
   title: "Terms of Service"
   description: "View the Terms of Service for our memberships"
   parent: esn_membership_manager.category
   route_name: esn_membership_manager.terms_of_service
-  weight: 8
+  weight: 4
 
 esn_membership_manager.privacy_policy:
   title: "Privacy Policy"
   description: "View the Privacy Policy for our memberships"
   parent: esn_membership_manager.category
   route_name: esn_membership_manager.privacy_policy
-  weight: 9
+  weight: 5
 
-esn_membership_manager.settings:
+esn_membership_manager.omnia_settings:
   title: "ESN Membership Manager Settings"
   description: "Configure settings for the ESN Membership Manager module."
   parent: omnia.category
   route_name: esn_membership_manager.settings
   options:
     _permission: "manage module settings"
+
+esn_membership_manager.admin:
+  title: "ESN Membership Manager"
+  description: "Manage membership applications, guest passes, ESNcard numbers, and settings."
+  parent: system.admin
+  route_name: esn_membership_manager.admin
+  weight: 151
+  options:
+    attributes:
+      class:
+        - 'icon-emm-admin'
+
+esn_membership_manager.admin_applications:
+  title: "Applications"
+  description: "View and manage membership applications."
+  parent: esn_membership_manager.admin
+  route_name: esn_membership_manager.view_applications
+  weight: 10
+
+esn_membership_manager.admin_guest_passes:
+  title: "Guest Passes"
+  description: "View and approve guest passes."
+  parent: esn_membership_manager.admin
+  route_name: esn_membership_manager.view_guest_passes
+  weight: 20
+
+esn_membership_manager.admin_esncard_numbers:
+  title: "ESNcard Numbers"
+  description: "Manage available ESNcard numbers for distribution."
+  parent: esn_membership_manager.admin
+  route_name: esn_membership_manager.manage_esncard_numbers
+  weight: 30
+
+esn_membership_manager.admin_settings:
+  title: "Settings"
+  description: "Configure ESN Membership Manager settings."
+  parent: esn_membership_manager.admin
+  route_name: esn_membership_manager.settings
+  weight: 40

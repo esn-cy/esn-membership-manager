@@ -23,7 +23,7 @@
 
   .left-pane {
     padding-right: 15px;
-    border-right: 1px solid #ddd;
+    border-right: 1px solid var(--gin-border-color, #ddd);
   }
 
   #image-preview {
@@ -37,8 +37,8 @@
     flex-grow: 1;
     min-height: 0;
     margin-bottom: 10px;
-    border: 1px solid #ccc;
-    background: #f2f2f2;
+    border: 1px solid var(--gin-border-color, #ccc);
+    background: var(--gin-bg-layer2, #f2f2f2);
   }
 
   .doc-viewer iframe {
@@ -53,15 +53,17 @@
   }
 
   .doc-controls button {
-    background: #eee;
+    background: var(--gin-bg-layer2, #eee);
+    color: var(--gin-color-text, #222);
   }
 
   .doc-controls button:hover {
-    background: #ddd;
+    background: var(--gin-bg-item-hover, #ddd);
   }
 
   .selected-doc {
-    background: #ccc !important;
+    background: var(--gin-color-primary-light-active, #ccc) !important;
+    color: var(--gin-color-title, #111) !important;
   }
 
   .right-pane {
@@ -76,21 +78,22 @@
 
   .details-table th {
     text-align: left;
-    border-bottom: 2px solid #eee;
+    border-bottom: 2px solid var(--gin-border-color, #eee);
     padding: 8px;
-    color: #666;
+    color: var(--gin-color-text-light, #666);
     font-size: 0.9em;
   }
 
   .details-table td {
     padding: 8px;
-    border-bottom: 1px solid #f5f5f5;
+    border-bottom: 1px solid var(--gin-border-color-table, #f5f5f5);
+    color: var(--gin-color-text, inherit);
     vertical-align: middle;
   }
 
   .label-cell {
     font-weight: bold;
-    color: #333;
+    color: var(--gin-color-text, #333);
   }
 
   .scrollable-content {
@@ -102,8 +105,8 @@
 
   .fixed-footer {
     flex-shrink: 0;
-    background: #fff;
-    border-top: 2px solid #eee;
+    background: var(--gin-bg-layer, #fff);
+    border-top: 2px solid var(--gin-border-color, #eee);
     padding-top: 15px;
     z-index: 10;
   }
@@ -114,13 +117,14 @@
     background-color: transparent;
     padding: 4px;
     font-size: 1em;
-    color: inherit;
+    color: var(--gin-color-text, inherit);
     transition: all 0.2s;
   }
 
   .seamless-input:not([readonly]) {
-    border: 1px solid #0074bd;
-    background-color: #fff;
+    border: 1px solid var(--gin-color-primary, #0074bd);
+    background-color: var(--gin-bg-input, #fff);
+    color: var(--gin-color-text, inherit);
     border-radius: 4px;
     box-shadow: 0 0 3px rgba(0, 116, 189, 0.2);
   }
@@ -133,25 +137,25 @@
     margin-top: auto;
     display: flex;
     gap: 10px;
-    border-top: 1px solid #eee;
+    border-top: 1px solid var(--gin-border-color, #eee);
     padding-top: 15px;
     align-items: center;
     justify-content: flex-end;
   }
 
   .divider {
-    border-left: 2px solid #ccc;
+    border-left: 2px solid var(--gin-border-color, #ccc);
     height: 30px;
     margin: 0 10px;
   }
 
-  .button--danger {
+  .split-modal .actions .button--danger {
     background-color: #e74c3c;
     color: white;
     border: none;
   }
 
-  .button--action {
+  .split-modal .actions .button--action {
     background-color: #27ae60;
     color: white;
     border: none;
@@ -420,7 +424,7 @@
       <div class="actions">
         {% if is_paid %}
           <button type="button" id="btn-esncard" class="button"
-                  onclick="window.open('/memberships/applications/{{ id }}/esncard', 'esncardWindow', 'width=660,height=320,popup=1,toolbar=0,location=0,menubar=0')">
+                  onclick="window.open('{{ urls.esncard }}', 'esncardWindow', 'width=660,height=320,popup=1,toolbar=0,location=0,menubar=0')">
             View ESNcard
           </button>
         {% endif %}

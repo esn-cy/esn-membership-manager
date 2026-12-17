@@ -1,0 +1,6 @@
+.toolbar .toolbar-bar .icon-emm-admin:before,
+.toolbar-link--esn-membership-manager-admin::before,
+.toolbar-button--icon--esn-membership-manager-admin::before {
+  -webkit-mask-image: url("../images/logo_bw.svg") !important;
+  mask-image: url("../images/logo_bw.svg") !important;
+}

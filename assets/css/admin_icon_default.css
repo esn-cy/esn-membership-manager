@@ -1,0 +1,8 @@
+.icon-emm-admin:before {
+  background-image: url("../images/logo.svg");
+}
+
+.icon-emm-admin:active:before,
+.icon-emm-admin.is-active:before {
+  background-image: url("../images/logo.svg");
+}
