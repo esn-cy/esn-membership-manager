@@ -40,7 +40,7 @@
         "ext-simplexml": "*",
         "esn-cy/omnia": "^1.9.1",
         "esn/esn_accounts_api": "^1.1",
-        "tecnickcom/tcpdf": "^6.11"
+        "setasign/fpdf": "^1.9"
     },
     "require-dev": {
         "drupal/core": "^10.3 || ^11",

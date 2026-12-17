@@ -18,11 +18,11 @@ use Drupal\esn_membership_manager\Entity\Application\ApplicationStorage;
 use Drupal\esn_membership_manager\Service\FileService;
 use Drupal\file\FileInterface;
 use Exception;
+use FPDF;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\ResponseHeaderBag;
-use TCPDF;
 use Throwable;
 
 /**
@@ -319,8 +319,6 @@ class ApplicationController extends ControllerBase {
    * @throws Exception
    */
   public function generateFacePDF(Request $request): Response {
-    defined('TCPDF_SILENCE_DEPRECATION') || define('TCPDF_SILENCE_DEPRECATION', TRUE);
-
     $queryParams = $request->query->all();
     $applicationIDs = $queryParams['id'] ?? [];
 
@@ -337,10 +335,8 @@ class ApplicationController extends ControllerBase {
       $applications = $this->applicationStorage->getSelectedESNcards($applicationIDs);
     }
 
-    $pdf = new TCPDF('P', 'mm', 'A4', TRUE, 'UTF-8', FALSE);
+    $pdf = new FPDF('P', 'mm', 'A4');
 
-    $pdf->setPrintHeader(FALSE);
-    $pdf->setPrintFooter(FALSE);
     $pdf->setAutoPageBreak(TRUE, 10);
     $pdf->addPage();
     $pdf->setMargins(10, 10, 10);
@@ -384,31 +380,41 @@ class ApplicationController extends ControllerBase {
         }
       }
 
+      $dpi = 300;
+      $pxH = (int) round(($imageHeight / 25.4) * $dpi);
+      $pxW = (int) round(($targetWidth / 25.4) * $dpi);
+
+      $src = @imagecreatefromstring(file_get_contents($path));
+      if ($src === FALSE) {
+        continue;
+      }
+
+      $resized = imagescale($src, $pxW, $pxH);
+
+      $tmpFile = tempnam(sys_get_temp_dir(), 'pdf_');
+      imagejpeg($resized, $tmpFile, 85);
+
       try {
         @$pdf->Image(
-          $path,
+          $tmpFile,
           $currentX,
           $currentY,
           $targetWidth,
           $imageHeight,
-          '',
-          '',
-          '',
-          TRUE,
-          300,
-          '',
-          FALSE,
-          FALSE,
-          1,
+          'JPG',
         );
+        $pdf->Rect($currentX, $currentY, $targetWidth, $imageHeight);
         $currentX += $targetWidth;
       }
       catch (Throwable) {
         continue;
       }
+      finally {
+        @unlink($tmpFile);
+      }
     }
 
-    $pdfContent = $pdf->Output('esncard_images.pdf', 'S');
+    $pdfContent = $pdf->Output('S', 'esncard_images.pdf');
 
     $response = new Response($pdfContent);
 
