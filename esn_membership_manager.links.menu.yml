@@ -45,15 +45,6 @@ esn_membership_manager.view_guest_passes:
   options:
     _permission: "view guest passes"
 
-esn_membership_manager.scan:
-  title: "Scan ESNcards / Passes"
-  description: "Scan ESNcards and Free Passes and get validity information"
-  parent: esn_membership_manager.category
-  route_name: esn_membership_manager.scan_page
-  weight: 6
-  options:
-    _permission: "scan cards"
-
 esn_membership_manager.manage_esncard_numbers:
   title: "Manage ESNcard Numbers"
   description: "Manage available ESNcard numbers for distribution"

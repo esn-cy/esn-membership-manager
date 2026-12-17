@@ -251,14 +251,6 @@ esn_membership_manager.view_guest_passes:
   requirements:
     _permission: 'view guest passes'
 
-esn_membership_manager.scan_page:
-  path: '/memberships/scan'
-  defaults:
-    _controller: '\Drupal\esn_membership_manager\Page\ScanPage::scanPage'
-    _title: 'Scan Free Passes and ESNcards'
-  requirements:
-    _permission: 'scan cards'
-
 esn_membership_manager.manage_esncard_numbers:
   path: '/memberships/manage-esncard-numbers'
   defaults:
