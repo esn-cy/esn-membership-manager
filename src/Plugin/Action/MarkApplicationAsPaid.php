@@ -1,4 +1,4 @@
-<?php /** @noinspection PhpUnused */
+<?php
 
 namespace Drupal\esn_membership_manager\Plugin\Action;
 
@@ -91,7 +91,7 @@ class MarkApplicationAsPaid extends ActionBase implements ContainerFactoryPlugin
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    * @throws Exception
    */
   public function execute(?ApplicationInterface $application = NULL, bool $isManual = TRUE): string {
@@ -190,7 +190,7 @@ class MarkApplicationAsPaid extends ActionBase implements ContainerFactoryPlugin
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function access(
     $object,

@@ -1,4 +1,4 @@
-<?php /** @noinspection PhpUnused */
+<?php
 
 namespace Drupal\esn_membership_manager\Form;
 
@@ -61,7 +61,7 @@ class ViewApplicationsForm extends FormBase {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getFormId(): string {
     return 'esn_membership_manager_view_applications';

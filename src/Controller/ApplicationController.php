@@ -1,7 +1,4 @@
-<?php /**
- * @noinspection PhpDeprecationInspection
- * @noinspection PhpUnused
- */
+<?php
 
 namespace Drupal\esn_membership_manager\Controller;
 

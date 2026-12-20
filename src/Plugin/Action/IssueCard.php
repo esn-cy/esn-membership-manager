@@ -1,4 +1,4 @@
-<?php /** @noinspection PhpUnused */
+<?php
 
 namespace Drupal\esn_membership_manager\Plugin\Action;
 
@@ -67,7 +67,7 @@ class IssueCard extends ActionBase implements ContainerFactoryPluginInterface {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    * @throws Exception
    */
   public function execute(?ApplicationInterface $application = NULL): void {
@@ -108,7 +108,7 @@ class IssueCard extends ActionBase implements ContainerFactoryPluginInterface {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function access(
     $object,

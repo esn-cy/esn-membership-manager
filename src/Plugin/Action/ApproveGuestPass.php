@@ -1,4 +1,4 @@
-<?php /** @noinspection PhpUnused */
+<?php
 
 namespace Drupal\esn_membership_manager\Plugin\Action;
 
@@ -77,7 +77,7 @@ class ApproveGuestPass extends ActionBase implements ContainerFactoryPluginInter
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    * @throws Exception
    */
   public function execute(?GuestPassInterface $guestPass = NULL): void {
@@ -132,7 +132,7 @@ class ApproveGuestPass extends ActionBase implements ContainerFactoryPluginInter
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function access(
     $object,

@@ -53,7 +53,7 @@ class Application extends EnumBackedEntityBase implements ApplicationInterface {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    * @throws Exception
    */
   public static function postDelete(EntityStorageInterface $storage, array $entities): void {
@@ -121,21 +121,21 @@ class Application extends EnumBackedEntityBase implements ApplicationInterface {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getStatusDocument(): ?FileInterface {
     return $this->getFile(ApplicationField::StatusProofFileID);
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getIDDocument(): ?FileInterface {
     return $this->getFile(ApplicationField::IdentityDocumentFileID);
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getFacePhoto(): ?FileInterface {
     return $this->getFile(ApplicationField::FacePhotoFileID);
@@ -146,7 +146,7 @@ class Application extends EnumBackedEntityBase implements ApplicationInterface {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function updateLastScanned(): self {
     $this->set(ApplicationField::DateLastScanned->value, (new DrupalDateTime())->format('Y-m-d\TH:i:s'));
@@ -154,14 +154,14 @@ class Application extends EnumBackedEntityBase implements ApplicationInterface {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getFullName(): string {
     return "{$this->getValue(ApplicationField::Name)} {$this->getValue(ApplicationField::Surname)}";
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getApprovalStatus(): string {
     return ApprovalStatuses::getDominantStatus($this->getValue(ApplicationField::ApprovalStatus))->status;
@@ -195,7 +195,7 @@ class Application extends EnumBackedEntityBase implements ApplicationInterface {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getAllReasons(): ?array {
     $rawStatus = $this->getValue(ApplicationField::ApprovalStatus);
@@ -206,7 +206,7 @@ class Application extends EnumBackedEntityBase implements ApplicationInterface {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getPendingReasons(): ?array {
     $reasons = $this->getAllReasons();
@@ -216,7 +216,7 @@ class Application extends EnumBackedEntityBase implements ApplicationInterface {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function clearPendingStatuses(): void {
     $reasons = $this->getPendingReasons();
@@ -229,7 +229,7 @@ class Application extends EnumBackedEntityBase implements ApplicationInterface {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getRejectionReasons(): ?array {
     $reasons = $this->getAllReasons();
@@ -259,49 +259,49 @@ class Application extends EnumBackedEntityBase implements ApplicationInterface {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getDateOfBirth(): ?DrupalDateTime {
     return $this->getDateTimeValue(ApplicationField::DateOfBirth);
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getDateCreated(): ?DrupalDateTime {
     return $this->getDateTimeValue(ApplicationField::DateCreated);
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getDateApproved(): ?DrupalDateTime {
     return $this->getDateTimeValue(ApplicationField::DateApproved);
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getDatePaid(): ?DrupalDateTime {
     return $this->getDateTimeValue(ApplicationField::DatePaid);
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getDateLastScanned(): ?DrupalDateTime {
     return $this->getDateTimeValue(ApplicationField::DateLastScanned);
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getDateLastModified(): ?DrupalDateTime {
     return $this->getDateTimeValue(ApplicationField::DateLastModified);
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function save(): void {
     $this->setValue(ApplicationField::DateLastModified, (new DrupalDateTime())->format('Y-m-d\TH:i:s'));

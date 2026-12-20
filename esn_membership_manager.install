@@ -1,4 +1,11 @@
-<?php /** @noinspection PhpUnused */
+<?php
+
+/**
+ * @file
+ * Install hooks.
+ *
+ * @noinspection PhpUnused
+ */
 
 use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
 use Drupal\Component\Plugin\Exception\PluginNotFoundException;

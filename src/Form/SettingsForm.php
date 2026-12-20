@@ -1,4 +1,4 @@
-<?php /** @noinspection PhpUnused */
+<?php
 
 namespace Drupal\esn_membership_manager\Form;
 
@@ -75,14 +75,14 @@ class SettingsForm extends ConfigFormBase {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getFormId(): string {
     return 'esn_membership_manager_settings_form';
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    * @codeCoverageIgnore
    */
   public function buildForm(array $form, FormStateInterface $form_state): array {
@@ -605,7 +605,7 @@ class SettingsForm extends ConfigFormBase {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function validateForm(array &$form, FormStateInterface $form_state): void {
     parent::validateForm($form, $form_state);
@@ -631,7 +631,7 @@ class SettingsForm extends ConfigFormBase {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $membershipSettings = new MembershipSettings($this->configFactory(), TRUE);
@@ -707,7 +707,7 @@ class SettingsForm extends ConfigFormBase {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   protected function getEditableConfigNames(): array {
     return [MembershipSettings::getConfigName()];

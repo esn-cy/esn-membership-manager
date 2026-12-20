@@ -1,4 +1,4 @@
-<?php /** @noinspection PhpUnused */
+<?php
 
 namespace Drupal\esn_membership_manager\Form;
 
@@ -60,7 +60,7 @@ class ViewGuestPassesForm extends FormBase {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getFormId(): string {
     return 'esn_membership_manager_view_guest_passes';

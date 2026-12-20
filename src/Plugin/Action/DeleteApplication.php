@@ -1,4 +1,4 @@
-<?php /** @noinspection PhpUnused */
+<?php
 
 namespace Drupal\esn_membership_manager\Plugin\Action;
 
@@ -56,7 +56,7 @@ class DeleteApplication extends ActionBase implements ContainerFactoryPluginInte
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    * @throws Exception
    */
   public function execute(?ApplicationInterface $application = NULL): void {
@@ -77,7 +77,7 @@ class DeleteApplication extends ActionBase implements ContainerFactoryPluginInte
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function access(
     $object,

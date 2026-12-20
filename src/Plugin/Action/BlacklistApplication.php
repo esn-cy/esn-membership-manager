@@ -1,4 +1,4 @@
-<?php /** @noinspection PhpUnused */
+<?php
 
 namespace Drupal\esn_membership_manager\Plugin\Action;
 
@@ -75,7 +75,7 @@ class BlacklistApplication extends ActionBase implements ContainerFactoryPluginI
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    * @throws Exception
    */
   public function execute(?ApplicationInterface $application = NULL): void {
@@ -124,7 +124,7 @@ class BlacklistApplication extends ActionBase implements ContainerFactoryPluginI
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function access(
     $object,

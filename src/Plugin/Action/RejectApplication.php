@@ -1,4 +1,4 @@
-<?php /** @noinspection PhpUnused */
+<?php
 
 namespace Drupal\esn_membership_manager\Plugin\Action;
 
@@ -67,7 +67,7 @@ class RejectApplication extends ActionBase implements ContainerFactoryPluginInte
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    * @throws Exception
    */
   public function execute(?ApplicationInterface $application = NULL, ?string $reasons = NULL): void {
@@ -134,7 +134,7 @@ class RejectApplication extends ActionBase implements ContainerFactoryPluginInte
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function access(
     $object,

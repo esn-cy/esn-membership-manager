@@ -1,4 +1,11 @@
-<?php /** @noinspection PhpUnused */
+<?php
+
+/**
+ * @file
+ * Module hooks.
+ *
+ * @noinspection PhpUnused
+ */
 
 use Drupal\Core\StreamWrapper\StreamWrapperManager;
 use Drupal\esn_membership_manager\Mail;

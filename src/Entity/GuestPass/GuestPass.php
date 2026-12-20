@@ -76,7 +76,7 @@ class GuestPass extends EnumBackedEntityBase implements GuestPassInterface {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getReferer(): ?ApplicationInterface {
     $item = $this->get(GuestPassField::RefererID->value);
@@ -90,14 +90,14 @@ class GuestPass extends EnumBackedEntityBase implements GuestPassInterface {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getFullName(): string {
     return "{$this->getValue(GuestPassField::Name)} {$this->getValue(GuestPassField::Surname)}";
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getApprovalStatus(string $interval = 'P7D'): string {
     $expiryThreshold = (new DrupalDateTime())->sub(new DateInterval($interval));
@@ -117,35 +117,35 @@ class GuestPass extends EnumBackedEntityBase implements GuestPassInterface {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getDateCreated(): ?DrupalDateTime {
     return $this->getDateTimeValue(GuestPassField::DateCreated);
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getDateApproved(): ?DrupalDateTime {
     return $this->getDateTimeValue(GuestPassField::DateApproved);
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getDateRedeemed(): ?DrupalDateTime {
     return $this->getDateTimeValue(GuestPassField::DateRedeemed);
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getDateLastModified(): ?DrupalDateTime {
     return $this->getDateTimeValue(GuestPassField::DateLastModified);
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function save(): void {
     $this->setValue(GuestPassField::DateLastModified, (new DrupalDateTime())->format('Y-m-d\TH:i:s'));

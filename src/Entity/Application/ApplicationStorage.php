@@ -60,7 +60,7 @@ class ApplicationStorage extends EnumBackedEntityStorage implements ApplicationS
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function search(
     string $search,
@@ -170,7 +170,7 @@ class ApplicationStorage extends EnumBackedEntityStorage implements ApplicationS
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getUnproducedESNcards(): array {
     $applicationIDs = $this->getQuery()
@@ -196,7 +196,7 @@ class ApplicationStorage extends EnumBackedEntityStorage implements ApplicationS
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getSelectedESNcards(array $ids): array {
     $applicationIDs = $this->getQuery()
@@ -221,7 +221,7 @@ class ApplicationStorage extends EnumBackedEntityStorage implements ApplicationS
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getBacklogged(): array {
     $applicationIDs = $this->getQuery()
@@ -245,7 +245,7 @@ class ApplicationStorage extends EnumBackedEntityStorage implements ApplicationS
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function get2WeekDeletions(): array {
     $twoWeeksAgo = (new DrupalDateTime())->sub(new DateInterval('P14D'))->format('Y-m-d\TH:i:s');
@@ -282,7 +282,7 @@ class ApplicationStorage extends EnumBackedEntityStorage implements ApplicationS
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function get1YearDeletions(): array {
     $oneYearAgo = (new DrupalDateTime())->sub(new DateInterval('P1Y'))->format('Y-m-d\TH:i:s');

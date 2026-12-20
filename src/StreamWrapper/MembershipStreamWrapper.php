@@ -1,4 +1,4 @@
-<?php /** @noinspection PhpUnused */
+<?php
 
 namespace Drupal\esn_membership_manager\StreamWrapper;
 
@@ -24,7 +24,7 @@ class MembershipStreamWrapper extends StreamWrapperBase {
   }
 
   /**
-   * {@inheritdoc}
+   * {@inheritDoc}
    */
   public function getExternalUrl(): GeneratedUrl|string {
     $path = str_replace('\\', '/', $this->getTarget());
