@@ -14,7 +14,6 @@ use PHPUnit\Framework\TestCase;
  * @covers       \Drupal\esn_membership_manager\Utility\ApprovalStatuses
  * @uses         \Drupal\esn_membership_manager\Object\Status
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class ApprovalStatusesTest extends TestCase {
 

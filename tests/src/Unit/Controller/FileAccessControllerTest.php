@@ -15,7 +15,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * @covers       \Drupal\esn_membership_manager\Controller\FileAccessController
  * @uses         \Drupal\esn_membership_manager\StreamWrapper\MembershipStreamWrapper
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class FileAccessControllerTest extends MembershipManagerTestCase {
 

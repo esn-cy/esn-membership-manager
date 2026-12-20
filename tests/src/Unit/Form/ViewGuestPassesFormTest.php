@@ -26,7 +26,6 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * @covers \Drupal\esn_membership_manager\Form\ViewGuestPassesForm
  * @uses         \Drupal\esn_membership_manager\Entity\GuestPass\GuestPass
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class ViewGuestPassesFormTest extends MembershipManagerTestCase {
 

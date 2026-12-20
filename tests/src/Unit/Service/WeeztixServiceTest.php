@@ -21,7 +21,6 @@ use GuzzleHttp\Psr7\Response;
  * @covers       \Drupal\esn_membership_manager\Service\WeeztixService
  * @uses         \Drupal\esn_membership_manager\Config\MembershipSettings
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class WeeztixServiceTest extends MembershipManagerTestCase {
 

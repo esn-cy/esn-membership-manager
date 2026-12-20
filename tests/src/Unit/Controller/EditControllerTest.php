@@ -30,7 +30,6 @@ use Symfony\Component\HttpFoundation\Request;
  * @uses         \Drupal\esn_membership_manager\Entity\Application\Application
  * @uses         \Drupal\esn_membership_manager\Entity\Application\ApplicationField
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class EditControllerTest extends MembershipManagerTestCase {
 

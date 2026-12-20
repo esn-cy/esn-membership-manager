@@ -21,7 +21,7 @@ use Exception;
  * Unit tests for ViewApplicationsForm.
  *
  * @covers \Drupal\esn_membership_manager\Form\ViewApplicationsForm
- * @uses   Application
+ * @uses   \Drupal\esn_membership_manager\Entity\Application\Application
  * @group esn_membership_manager
  */
 class ViewApplicationsFormTest extends MembershipManagerTestCase {

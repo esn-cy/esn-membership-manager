@@ -24,7 +24,6 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * @uses         \Drupal\esn_membership_manager\Mail\CardIssuanceEmail
  * @uses         \Drupal\esn_membership_manager\Mail\MembershipEmailBase
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class IssueCardTest extends MembershipManagerTestCase {
 

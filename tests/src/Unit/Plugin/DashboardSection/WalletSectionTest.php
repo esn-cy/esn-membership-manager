@@ -24,7 +24,6 @@ use Exception;
  * @uses         \Drupal\esn_membership_manager\Dashboard\UI\DashboardQuickAction
  * @uses         \Drupal\esn_membership_manager\Dashboard\UI\DashboardSectionBuilder
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class WalletSectionTest extends MembershipManagerTestCase {
 

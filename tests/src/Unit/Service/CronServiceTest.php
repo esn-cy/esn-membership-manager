@@ -71,7 +71,6 @@ class TestApplicationForCron extends Application {
  * @covers       \Drupal\esn_membership_manager\Cron\GDPRCron
  * @uses         \Drupal\esn_membership_manager\Entity\Application\Application
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class CronServiceTest extends MembershipManagerTestCase {
 

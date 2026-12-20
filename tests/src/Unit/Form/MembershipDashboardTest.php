@@ -55,7 +55,6 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
  * @uses         \Drupal\esn_membership_manager\Dashboard\UI\DashboardSectionBuilder
  * @uses         \Drupal\esn_membership_manager\Object\Status
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class MembershipDashboardTest extends MembershipManagerTestCase {
 

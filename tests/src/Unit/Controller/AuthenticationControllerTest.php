@@ -28,7 +28,6 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
  * @uses         \Drupal\esn_membership_manager\Entity\Application\Application
  * @uses         \Drupal\esn_membership_manager\Mail\AuthenticationEmail
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class AuthenticationControllerTest extends MembershipManagerTestCase {
 

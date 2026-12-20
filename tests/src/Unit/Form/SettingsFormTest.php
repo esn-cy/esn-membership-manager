@@ -30,7 +30,6 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * @covers       \Drupal\esn_membership_manager\Form\SettingsForm
  * @uses         \Drupal\esn_membership_manager\Config\MembershipSettings
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class SettingsFormTest extends MembershipManagerTestCase {
 

@@ -37,7 +37,6 @@ use ReflectionProperty;
  * @covers       \Drupal\esn_membership_manager\Service\GoogleService
  * @uses         \Drupal\esn_membership_manager\Config\MembershipSettings
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class GoogleServiceTest extends MembershipManagerTestCase {
 

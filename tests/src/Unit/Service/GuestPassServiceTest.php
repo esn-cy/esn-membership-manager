@@ -25,7 +25,6 @@ use Drupal\Tests\esn_membership_manager\Unit\MembershipManagerTestCase;
  * @uses         \Drupal\esn_membership_manager\Config\MembershipSettings
  * @uses         \Drupal\esn_membership_manager\Entity\GuestPass\GuestPass
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class GuestPassServiceTest extends MembershipManagerTestCase {
 

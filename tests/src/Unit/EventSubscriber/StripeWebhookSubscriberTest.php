@@ -27,7 +27,6 @@ use Stripe\Event;
  * @covers       \Drupal\esn_membership_manager\EventSubscriber\StripeWebhookSubscriber
  * @uses         \Drupal\esn_membership_manager\Entity\Application\Application
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 #[CoversClass(StripeWebhookSubscriber::class)]
 #[UsesClass(Application::class)]

@@ -25,7 +25,6 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * @uses         \Drupal\esn_membership_manager\Mail\BlacklistEmail
  * @uses         \Drupal\esn_membership_manager\Mail\MembershipEmailBase
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class BlacklistApplicationTest extends MembershipManagerTestCase {
 

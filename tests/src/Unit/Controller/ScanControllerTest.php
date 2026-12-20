@@ -30,7 +30,6 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * @uses         \Drupal\esn_membership_manager\Entity\Application\Application
  * @uses         \Drupal\esn_membership_manager\Entity\GuestPass\GuestPass
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class ScanControllerTest extends MembershipManagerTestCase {
 

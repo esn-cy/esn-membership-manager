@@ -31,7 +31,6 @@ use stdClass;
  * @uses         \Drupal\esn_membership_manager\Config\MembershipSettings
  * @uses         \Drupal\esn_membership_manager\Entity\GuestPass\GuestPassField
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class GuestPassTest extends MembershipManagerTestCase {
 

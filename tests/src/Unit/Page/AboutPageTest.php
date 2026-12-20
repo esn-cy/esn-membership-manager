@@ -17,7 +17,6 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * @covers       \Drupal\esn_membership_manager\Page\AboutPage
  * @uses         \Drupal\esn_membership_manager\Config\MembershipSettings
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class AboutPageTest extends MembershipManagerTestCase {
 

@@ -22,7 +22,6 @@ use PHPUnit\Framework\MockObject\MockObject;
  * @covers       \Drupal\esn_membership_manager\Entity\GuestPass\GuestPassStorage
  * @uses         \Drupal\esn_membership_manager\Entity\GuestPass\GuestPassField
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class GuestPassStorageTest extends MembershipManagerTestCase {
 

@@ -27,7 +27,6 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * @uses         \Drupal\esn_membership_manager\Mail\GuestPassApprovalEmail
  * @uses         \Drupal\esn_membership_manager\Mail\MembershipEmailBase
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class ApproveGuestPassTest extends MembershipManagerTestCase {
 

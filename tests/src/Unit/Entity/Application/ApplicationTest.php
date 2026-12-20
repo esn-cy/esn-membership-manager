@@ -40,7 +40,6 @@ use ReflectionProperty;
  * @uses         \Drupal\esn_membership_manager\Object\Status
  * @uses         \Drupal\esn_membership_manager\Utility\ApprovalStatuses
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class ApplicationTest extends MembershipManagerTestCase {
 

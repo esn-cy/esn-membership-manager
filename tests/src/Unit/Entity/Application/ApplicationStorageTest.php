@@ -22,7 +22,6 @@ use PHPUnit\Framework\MockObject\MockObject;
  * @uses         \Drupal\esn_membership_manager\Entity\Application\ApplicationField
  * @uses         \Drupal\esn_membership_manager\Utility\ApprovalStatuses
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class ApplicationStorageTest extends MembershipManagerTestCase {
 

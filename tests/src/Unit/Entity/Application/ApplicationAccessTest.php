@@ -22,7 +22,6 @@ use PHPUnit\Framework\MockObject\MockObject;
  * @covers       \Drupal\esn_membership_manager\Entity\Application\ApplicationAccess
  * @uses         \Drupal\esn_membership_manager\Entity\Application\ApplicationField
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class ApplicationAccessTest extends MembershipManagerTestCase {
 

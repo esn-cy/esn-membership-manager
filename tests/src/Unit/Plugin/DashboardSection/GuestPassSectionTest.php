@@ -31,7 +31,6 @@ use Exception;
  * @uses         \Drupal\esn_membership_manager\Dashboard\UI\DashboardPanel
  * @uses         \Drupal\esn_membership_manager\Dashboard\UI\DashboardSectionBuilder
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class GuestPassSectionTest extends MembershipManagerTestCase {
 

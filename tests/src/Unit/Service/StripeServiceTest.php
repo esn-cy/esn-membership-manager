@@ -19,7 +19,6 @@ use Stripe\Price;
  * @covers       \Drupal\esn_membership_manager\Service\MembershipStripeService
  * @uses         \Drupal\esn_membership_manager\Config\MembershipSettings
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class StripeServiceTest extends MembershipManagerTestCase {
 

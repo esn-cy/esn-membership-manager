@@ -26,7 +26,6 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  * @covers       \Drupal\esn_membership_manager\Plugin\Action\MarkApplicationAsPaid
  * @uses         \Drupal\esn_membership_manager\Utility\ApprovalStatuses
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class MarkApplicationAsPaidTest extends MembershipManagerTestCase {
 

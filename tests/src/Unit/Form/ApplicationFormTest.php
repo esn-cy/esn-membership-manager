@@ -66,7 +66,6 @@ use Symfony\Component\Validator\ConstraintViolationInterface;
  * @uses         \Drupal\esn_membership_manager\Mail\PassConfirmationEmail
  * @uses         \Drupal\esn_membership_manager\Mail\MembershipEmailBase
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class ApplicationFormTest extends MembershipManagerTestCase {
 

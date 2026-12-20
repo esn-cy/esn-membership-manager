@@ -23,7 +23,6 @@ use GuzzleHttp\Psr7\Response;
  * @covers       \Drupal\esn_membership_manager\Service\DiditService
  * @uses         \Drupal\esn_membership_manager\Config\MembershipSettings
  * @group esn_membership_manager
- * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class DiditServiceTest extends MembershipManagerTestCase {
 
