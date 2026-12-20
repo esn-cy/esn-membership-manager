@@ -4,16 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Entity\Application;
 
-use Drupal\Core\Entity\ContentEntityInterface;
-use Drupal\Core\Entity\ContentEntityStorageBase;
-use Drupal\Core\Entity\ContentEntityTypeInterface;
 use Drupal\Core\Entity\EntityInterface;
-use Drupal\Core\Entity\EntityStorageBase;
-use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
-use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Entity\Query\ConditionInterface;
 use Drupal\Core\Entity\Query\QueryInterface;
-use Drupal\esn_membership_manager\Entity\Application\Application;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationInterface;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationStorage;
@@ -21,8 +14,6 @@ use Drupal\esn_membership_manager\Utility\ApprovalStatuses;
 use Drupal\omnia\Entity\EnumBackedEntityInterface;
 use Drupal\Tests\esn_membership_manager\Unit\MembershipManagerTestCase;
 use PHPUnit\Framework\MockObject\MockObject;
-use ReflectionException;
-use ReflectionProperty;
 
 /**
  * Unit tests for ApplicationStorage.
@@ -54,157 +45,6 @@ class ApplicationStorageTest extends MembershipManagerTestCase {
     $query->method('orConditionGroup')->willReturn($group);
 
     return $query;
-  }
-
-  /**
-   * @throws ReflectionException
-   */
-  public function testCreate(): void {
-    $storage = $this->getMockBuilder(ApplicationStorage::class)
-      ->disableOriginalConstructor()
-      ->onlyMethods(['doCreate'])
-      ->getMock();
-
-    $entityType = $this->createMock(ContentEntityTypeInterface::class);
-    $entityType->method('getClass')->willReturn(Application::class);
-    $entityType->method('getKey')->willReturn(FALSE);
-
-    $bundleInfo = $this->createMock(EntityTypeBundleInfoInterface::class);
-    $bundleInfo->method('getBundleInfo')->willReturn([]);
-
-    $bundleInfoProp = new ReflectionProperty(ContentEntityStorageBase::class, 'entityTypeBundleInfo');
-    $bundleInfoProp->setValue($storage, $bundleInfo);
-
-    $baseEntityClassProp = new ReflectionProperty(EntityStorageBase::class, 'baseEntityClass');
-    $baseEntityClassProp->setValue($storage, Application::class);
-
-    $entityTypeProp = new ReflectionProperty($storage, 'entityType');
-    $entityTypeProp->setValue($storage, $entityType);
-
-    $entityTypeIdProp = new ReflectionProperty($storage, 'entityTypeId');
-    $entityTypeIdProp->setValue($storage, 'membership_application');
-
-    $application = $this->createMock(ApplicationInterface::class);
-    $storage->method('doCreate')->willReturn($application);
-
-    $result = $storage->create(['name' => 'Alice']);
-    $this->assertSame($application, $result);
-
-    $otherEntity = $this->createMock(ContentEntityInterface::class);
-    $storage2 = $this->getMockBuilder(ApplicationStorage::class)
-      ->disableOriginalConstructor()
-      ->onlyMethods(['doCreate'])
-      ->getMock();
-    $baseEntityClassProp->setValue($storage2, Application::class);
-    $bundleInfoProp->setValue($storage2, $bundleInfo);
-    $entityTypeProp->setValue($storage2, $entityType);
-    $entityTypeIdProp->setValue($storage2, 'membership_application');
-    $storage2->method('doCreate')->willReturn($otherEntity);
-
-    $this->assertNull($storage2->create(['name' => 'Other']));
-  }
-
-  /**
-   * @throws ReflectionException
-   */
-  public function testLoad(): void {
-    $storage = $this->getMockBuilder(ApplicationStorage::class)
-      ->disableOriginalConstructor()
-      ->onlyMethods(['doLoadMultiple', 'postLoad'])
-      ->getMock();
-
-    $entityType = $this->createMock(EntityTypeInterface::class);
-    $entityType->method('isStaticallyCacheable')->willReturn(FALSE);
-
-    $entityTypeProp = new ReflectionProperty($storage, 'entityType');
-    $entityTypeProp->setValue($storage, $entityType);
-
-    $application = $this->createMock(ApplicationInterface::class);
-    $application->method('id')->willReturn('1');
-
-    $otherEntity = $this->createMock(EntityInterface::class);
-    $otherEntity->method('id')->willReturn('2');
-
-    $storage->method('doLoadMultiple')->willReturnCallback(function (array $ids) use ($application, $otherEntity) {
-      $id = reset($ids);
-      if ((string) $id === '1') {
-        return ['1' => $application];
-      }
-      if ((string) $id === '2') {
-        return ['2' => $otherEntity];
-      }
-      return [];
-    });
-
-    $this->assertSame($application, $storage->load('1'));
-    $this->assertNull($storage->load('2'));
-    $this->assertNull($storage->load('3'));
-  }
-
-  /**
-   * @throws ReflectionException
-   */
-  public function testLoadMultiple(): void {
-    $storage = $this->getMockBuilder(ApplicationStorage::class)
-      ->disableOriginalConstructor()
-      ->onlyMethods(['doLoadMultiple', 'postLoad'])
-      ->getMock();
-
-    $entityType = $this->createMock(EntityTypeInterface::class);
-    $entityType->method('isStaticallyCacheable')->willReturn(FALSE);
-
-    $entityTypeProp = new ReflectionProperty($storage, 'entityType');
-    $entityTypeProp->setValue($storage, $entityType);
-
-    $application = $this->createMock(ApplicationInterface::class);
-    $application->method('id')->willReturn('1');
-
-    $otherEntity = $this->createMock(EntityInterface::class);
-    $otherEntity->method('id')->willReturn('2');
-
-    $storage->method('doLoadMultiple')->with(['1', '2'])->willReturn([
-      '1' => $application,
-      '2' => $otherEntity,
-    ]);
-
-    $result = $storage->loadMultiple(['1', '2']);
-    $this->assertCount(1, $result);
-    $this->assertSame($application, $result['1']);
-  }
-
-  /**
-   * @throws ReflectionException
-   */
-  public function testLoadByProperties(): void {
-    $storage = $this->getMockBuilder(ApplicationStorage::class)
-      ->disableOriginalConstructor()
-      ->onlyMethods(['getQuery', 'buildPropertyQuery', 'doLoadMultiple', 'postLoad'])
-      ->getMock();
-
-    $entityType = $this->createMock(EntityTypeInterface::class);
-    $entityType->method('isStaticallyCacheable')->willReturn(FALSE);
-
-    $entityTypeProp = new ReflectionProperty($storage, 'entityType');
-    $entityTypeProp->setValue($storage, $entityType);
-
-    $query = $this->createQueryMock();
-    $query->method('execute')->willReturn(['1', '2']);
-    $storage->method('getQuery')->willReturn($query);
-
-    $application = $this->createMock(ApplicationInterface::class);
-    $application->method('id')->willReturn('1');
-
-    $otherEntity = $this->createMock(EntityInterface::class);
-    $otherEntity->method('id')->willReturn('2');
-
-    $storage->method('doLoadMultiple')->with(['1', '2'])->willReturn([
-      '1' => $application,
-      '2' => $otherEntity,
-    ]);
-
-    $result = $storage->loadByProperties(['name' => 'Alice']);
-    $this->assertCount(1, $result);
-    $this->assertSame($application, $result['1']);
   }
 
   public function testGetByIdentifier(): void {

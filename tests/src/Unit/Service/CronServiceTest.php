@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Service;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Entity\EntityStorageInterface;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\esn_membership_manager\Entity\Application\Application;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
@@ -78,17 +75,12 @@ class TestApplicationForCron extends Application {
  */
 class CronServiceTest extends MembershipManagerTestCase {
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testExecuteProcessesDeletionsAndAnonymizations(): void {
     $applicationStorage = $this->createMock(ApplicationStorage::class);
     $fileService = $this->createMock(FileService::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')
-      ->with('membership_application')
-      ->willReturn($applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $applicationStorage,
+    ]);
     $loggerFactory = $this->getLoggerFactoryMock();
 
     // 2-week deletion mock
@@ -147,17 +139,12 @@ class CronServiceTest extends MembershipManagerTestCase {
     $this->assertTrue($app1Y->saved);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testExecuteWithEmptyResults(): void {
     $applicationStorage = $this->createMock(ApplicationStorage::class);
     $fileService = $this->createMock(FileService::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')
-      ->with('membership_application')
-      ->willReturn($applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $applicationStorage,
+    ]);
     $loggerFactory = $this->getLoggerFactoryMock();
 
     $applicationStorage->expects($this->once())
@@ -174,17 +161,12 @@ class CronServiceTest extends MembershipManagerTestCase {
     $cronService->execute();
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testSensitiveFileDeletionHandlesSaveException(): void {
     $applicationStorage = $this->createMock(ApplicationStorage::class);
     $fileService = $this->createMock(FileService::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')
-      ->with('membership_application')
-      ->willReturn($applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $applicationStorage,
+    ]);
 
     $logger = $this->createMock(LoggerChannelInterface::class);
     $logger->expects($this->once())
@@ -209,17 +191,12 @@ class CronServiceTest extends MembershipManagerTestCase {
     $cronService->execute();
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAnonymizationHandlesException(): void {
     $applicationStorage = $this->createMock(ApplicationStorage::class);
     $fileService = $this->createMock(FileService::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')
-      ->with('membership_application')
-      ->willReturn($applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $applicationStorage,
+    ]);
 
     $logger = $this->createMock(LoggerChannelInterface::class);
     $logger->expects($this->once())

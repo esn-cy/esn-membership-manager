@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Controller;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
@@ -29,6 +27,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * @covers       \Drupal\esn_membership_manager\Controller\ScanController
  * @uses         \Drupal\esn_membership_manager\Config\MembershipSettings
+ * @uses         \Drupal\esn_membership_manager\Entity\Application\Application
+ * @uses         \Drupal\esn_membership_manager\Entity\GuestPass\GuestPass
  * @group esn_membership_manager
  * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
@@ -52,25 +52,16 @@ class ScanControllerTest extends MembershipManagerTestCase {
     $this->applicationStorage = $this->createMock(ApplicationStorage::class);
     $this->guestPassStorage = $this->createMock(GuestPassStorage::class);
 
-    $this->entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $this->entityTypeManager->method('getStorage')
-      ->willReturnCallback(function ($id) {
-        return match ($id) {
-          'membership_application' => $this->applicationStorage,
-          'membership_guest' => $this->guestPassStorage,
-          default => NULL,
-        };
-      });
+    $this->entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+      'membership_guest' => $this->guestPassStorage,
+    ]);
 
     $this->fileService = $this->createMock(FileService::class);
     $this->googleService = $this->createMock(GoogleService::class);
     $this->logger = $this->createMock(LoggerChannelInterface::class);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCreate(): void {
     $configFactory = $this->getConfigFactoryStub([
       MembershipSettings::getConfigName() => [],
@@ -94,10 +85,6 @@ class ScanControllerTest extends MembershipManagerTestCase {
     $this->assertInstanceOf(ScanController::class, $controller);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testScanCardEmptyCardReturns400(): void {
     $configFactory = $this->getConfigFactoryStub([
       MembershipSettings::getConfigName() => [],
@@ -119,10 +106,6 @@ class ScanControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('No card number was provided.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testScanCardInvalidCardReturns400(): void {
     $configFactory = $this->getConfigFactoryStub([
       MembershipSettings::getConfigName() => [],
@@ -144,10 +127,6 @@ class ScanControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('An invalid card number was provided.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testScanCardApplicationNotFoundReturns404(): void {
     $cardNumber = '1234567ABCD';
     $this->applicationStorage->expects($this->once())
@@ -175,10 +154,6 @@ class ScanControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Card/Pass not found.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testScanCardBlacklistedReturns200WithBlacklistedInfo(): void {
     $cardNumber = '1234567ABCD';
     $app = $this->createMock(ApplicationInterface::class);
@@ -212,10 +187,6 @@ class ScanControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('BLACKLISTED', $data['surname']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testScanCardSuccess(): void {
     $cardNumber = '1234567ABCD';
     $facePhoto = $this->createMock(FileInterface::class);
@@ -277,10 +248,6 @@ class ScanControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('https://example.com/files/photo.jpg', $data['profileImageURL']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testScanCardSaveExceptionReturns500(): void {
     $cardNumber = '1234567ABCD';
     $app = $this->createMock(ApplicationInterface::class);
@@ -318,10 +285,6 @@ class ScanControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Unable to update last scan date.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testScanGuestNotFoundThrows404(): void {
     $guestToken = 'GUEST' . str_repeat('A', 27);
     $this->guestPassStorage->expects($this->once())
@@ -345,10 +308,6 @@ class ScanControllerTest extends MembershipManagerTestCase {
     $controller->scanCard(new Request([], [], [], [], [], [], json_encode(['card' => $guestToken])));
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testScanGuestSuccessNotPreviouslyRedeemed(): void {
     $guestToken = 'GUEST' . str_repeat('B', 27);
     $referer = $this->createMock(ApplicationInterface::class);
@@ -415,10 +374,6 @@ class ScanControllerTest extends MembershipManagerTestCase {
     $this->assertNull($data['dateRedeemed']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testScanFreePassSuccess(): void {
     $passToken = str_repeat('A', 32);
     $app = $this->createMock(ApplicationInterface::class);
@@ -462,10 +417,6 @@ class ScanControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('PassSurname', $data['surname']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testScanGuestSaveExceptionReturns500(): void {
     $guestToken = 'GUEST' . str_repeat('B', 27);
     $referer = $this->createMock(ApplicationInterface::class);
@@ -501,10 +452,6 @@ class ScanControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Unable to update redeemed date.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testScanGuestGoogleDeleteExceptionIgnored(): void {
     $guestToken = 'GUEST' . str_repeat('C', 27);
     $referer = $this->createMock(ApplicationInterface::class);

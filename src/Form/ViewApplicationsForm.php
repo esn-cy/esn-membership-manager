@@ -2,8 +2,6 @@
 
 namespace Drupal\esn_membership_manager\Form;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Component\Serialization\Json;
 use Drupal\Core\Action\ActionBase;
 use Drupal\Core\Action\ActionManager;
@@ -14,8 +12,8 @@ use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Render\Markup;
 use Drupal\Core\Url;
+use Drupal\esn_membership_manager\Entity\Application\Application;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
-use Drupal\esn_membership_manager\Entity\Application\ApplicationStorage;
 use Drupal\esn_membership_manager\Service\FileService;
 use Drupal\file\FileInterface;
 use Exception;
@@ -24,34 +22,23 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 
 class ViewApplicationsForm extends FormBase {
 
-  protected ApplicationStorage $applicationStorage;
+  protected EntityTypeManagerInterface $entityTypeManager;
   protected ActionManager $actionManager;
   protected FileService $fileService;
   protected LoggerChannelInterface $logger;
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function __construct(
     EntityTypeManagerInterface $entityTypeManager,
     ActionManager $actionManager,
     FileService $fileService,
     LoggerChannelFactoryInterface $loggerFactory,
   ) {
-    /** @var ApplicationStorage $applicationStorage */
-    $applicationStorage = $entityTypeManager->getStorage('membership_application');
-
-    $this->applicationStorage = $applicationStorage;
+    $this->entityTypeManager = $entityTypeManager;
     $this->actionManager = $actionManager;
     $this->fileService = $fileService;
     $this->logger = $loggerFactory->get('esn_membership_manager');
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public static function create(ContainerInterface $container): self {
     /** @var EntityTypeManagerInterface $entityTypeManager */
     $entityTypeManager = $container->get('entity_type.manager');
@@ -245,7 +232,14 @@ class ViewApplicationsForm extends FormBase {
       'operations' => $this->t('Operations'),
     ];
 
-    $applications = $this->applicationStorage->search($search, $status, $esncard, $pass, $sortOrder, $sortBy);
+    $applications = Application::storage($this->entityTypeManager)->search(
+      $search,
+      $status,
+      $esncard,
+      $pass,
+      $sortOrder,
+      $sortBy,
+    );
 
     $rows = [];
     foreach ($applications as $application) {
@@ -366,13 +360,15 @@ class ViewApplicationsForm extends FormBase {
 
     $currentID = '';
     try {
+      $applicationStorage = Application::storage($this->entityTypeManager);
+
       if ($this->actionManager->hasDefinition($actionID)) {
         /** @var ActionBase $action */
         $action = $this->actionManager->createInstance($actionID);
 
         foreach ($selectedIDs as $id => $value) {
           $currentID = $id;
-          $application = $this->applicationStorage->load($id);
+          $application = $applicationStorage->load($id);
           if ($action->access($id, $this->currentUser())) {
             $action->execute($application);
           }

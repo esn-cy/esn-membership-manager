@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Controller;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Cache\CacheBackendInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Database\Query\Merge;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Routing\UrlGeneratorInterface;
@@ -31,6 +28,7 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 /**
  * @covers \Drupal\esn_membership_manager\Controller\AppleAuthController
  * @uses   \Drupal\esn_membership_manager\Config\MembershipSettings
+ * @uses   \Drupal\esn_membership_manager\Entity\Application\Application
  * @group esn_membership_manager
  */
 class AppleAuthControllerTest extends MembershipManagerTestCase {
@@ -44,16 +42,15 @@ class AppleAuthControllerTest extends MembershipManagerTestCase {
   private AppleAuthController $controller;
 
   /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    * @throws Exception
    */
   protected function setUp(): void {
     parent::setUp();
 
     $this->applicationStorage = $this->createMock(ApplicationStorage::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($this->applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+    ]);
 
     $this->database = $this->createMock(Connection::class);
 
@@ -106,10 +103,6 @@ class AppleAuthControllerTest extends MembershipManagerTestCase {
     $this->controller->setStringTranslation($this->container->get('string_translation'));
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCreate(): void {
     $controller = AppleAuthController::create($this->container);
     $this->assertInstanceOf(AppleAuthController::class, $controller);
@@ -117,8 +110,6 @@ class AppleAuthControllerTest extends MembershipManagerTestCase {
 
   /**
    * @throws ReflectionException
-   * @throws PluginNotFoundException
-   * @throws InvalidPluginDefinitionException
    */
   public function testGetClientID(): void {
     $methodID = new ReflectionMethod($this->controller, 'getClientID');
@@ -131,8 +122,9 @@ class AppleAuthControllerTest extends MembershipManagerTestCase {
     $configFactory = $this->createMock(ConfigFactoryInterface::class);
     $configFactory->method('get')->with('esn_membership_manager.settings')->willReturn($config);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($this->applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+    ]);
 
     $controller = new AppleAuthController(
       $entityTypeManager,

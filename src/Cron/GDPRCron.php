@@ -2,36 +2,28 @@
 
 namespace Drupal\esn_membership_manager\Cron;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
+use Drupal\Core\Entity\EntityStorageInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\esn_membership_manager\Entity\Application\Application;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationInterface;
-use Drupal\esn_membership_manager\Entity\Application\ApplicationStorage;
 use Drupal\esn_membership_manager\Service\FileService;
 use Exception;
 
 class GDPRCron {
 
-  protected ApplicationStorage $applicationStorage;
+  protected EntityTypeManagerInterface $entityTypeManager;
   protected FileService $fileService;
   protected LoggerChannelInterface $logger;
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function __construct(
     EntityTypeManagerInterface $entityTypeManager,
     FileService $fileService,
     LoggerChannelFactoryInterface $loggerFactory,
   ) {
-    /** @var ApplicationStorage $applicationStorage */
-    $applicationStorage = $entityTypeManager->getStorage('membership_application');
-
-    $this->applicationStorage = $applicationStorage;
+    $this->entityTypeManager = $entityTypeManager;
     $this->fileService = $fileService;
     $this->logger = $loggerFactory->get('esn_membership_manager');
   }
@@ -42,15 +34,16 @@ class GDPRCron {
    * * 2. PII & Face Photos: Deleted after 1 year (365 days).
    */
   public function execute(): void {
-    $results2W = $this->applicationStorage->get2WeekDeletions();
-    $results1Y = $this->applicationStorage->get1YearDeletions();
+    $applicationStorage = Application::storage($this->entityTypeManager);
+    $results2W = $applicationStorage->get2WeekDeletions();
+    $results1Y = $applicationStorage->get1YearDeletions();
 
     foreach ($results2W as $result) {
       $this->sensitiveFileDeletion($result);
     }
 
     foreach ($results1Y as $result) {
-      $this->anonymization($result);
+      $this->anonymization($result, $applicationStorage);
     }
   }
 
@@ -85,9 +78,12 @@ class GDPRCron {
     }
   }
 
-  private function anonymization(ApplicationInterface $application): void {
+  private function anonymization(
+    ApplicationInterface $application,
+    EntityStorageInterface $storage,
+  ): void {
     try {
-      $application::postDelete($this->applicationStorage, [$application]);
+      $application::postDelete($storage, [$application]);
 
       $application->setValue(ApplicationField::Name, 'Anonymized');
       $application->setValue(ApplicationField::Surname, 'Anonymized');

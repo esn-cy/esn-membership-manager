@@ -2,15 +2,13 @@
 
 namespace Drupal\esn_membership_manager\Controller;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Flood\FloodInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
-use Drupal\esn_membership_manager\Entity\Application\ApplicationStorage;
+use Drupal\esn_membership_manager\Entity\Application\Application;
 use Drupal\esn_membership_manager\Mail\AuthenticationEmail;
 use Drupal\omnia\Service\EmailService;
 use Exception;
@@ -21,16 +19,11 @@ use Symfony\Component\HttpFoundation\Request;
 class AuthenticationController extends ControllerBase {
 
   protected Connection $database;
-  protected ApplicationStorage $applicationStorage;
   protected FloodInterface $flood;
   protected EmailService $emailService;
   protected LoggerChannelInterface $logger;
   protected array $allowedTypes = ['login', 'register'];
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function __construct(
     Connection $database,
     EntityTypeManagerInterface $entityTypeManager,
@@ -38,20 +31,13 @@ class AuthenticationController extends ControllerBase {
     EmailService $emailService,
     LoggerChannelFactoryInterface $loggerFactory,
   ) {
-    /** @var ApplicationStorage $applicationStorage */
-    $applicationStorage = $entityTypeManager->getStorage('membership_application');
-
     $this->database = $database;
-    $this->applicationStorage = $applicationStorage;
+    $this->entityTypeManager = $entityTypeManager;
     $this->flood = $flood;
     $this->emailService = $emailService;
     $this->logger = $loggerFactory->get('esn_membership_manager');
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public static function create(ContainerInterface $container): self {
     /** @var Connection $database */
     $database = $container->get('database');
@@ -92,7 +78,7 @@ class AuthenticationController extends ControllerBase {
     if ($type === 'login') {
       $successMessage = 'A code was sent to your email address.';
       $formattedType = 'Login';
-      $exists = $this->applicationStorage->countByEmail($email) > 0;
+      $exists = Application::storage($this->entityTypeManager)->countByEmail($email) > 0;
     }
     else {
       $successMessage = 'A code was sent to your email address. If you do not receive it within 5 minutes, please check your spam or try a different email.';

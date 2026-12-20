@@ -2,8 +2,6 @@
 
 namespace Drupal\esn_membership_manager\Controller;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Datetime\DrupalDateTime;
@@ -11,10 +9,10 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\esn_membership_manager\Config\MembershipSettings;
+use Drupal\esn_membership_manager\Entity\Application\Application;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
-use Drupal\esn_membership_manager\Entity\Application\ApplicationStorage;
+use Drupal\esn_membership_manager\Entity\GuestPass\GuestPass;
 use Drupal\esn_membership_manager\Entity\GuestPass\GuestPassField;
-use Drupal\esn_membership_manager\Entity\GuestPass\GuestPassStorage;
 use Drupal\esn_membership_manager\Service\FileService;
 use Drupal\esn_membership_manager\Service\GoogleService;
 use Exception;
@@ -25,17 +23,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class ScanController extends ControllerBase {
 
-  protected ApplicationStorage $applicationStorage;
-  protected GuestPassStorage $guestPassStorage;
   protected MembershipSettings $membershipSettings;
   protected FileService $fileService;
   protected GoogleService $googleService;
   protected LoggerChannelInterface $logger;
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function __construct(
     EntityTypeManagerInterface $entityTypeManager,
     ConfigFactoryInterface $configFactory,
@@ -43,24 +35,13 @@ class ScanController extends ControllerBase {
     GoogleService $googleService,
     LoggerChannelFactoryInterface $loggerFactory,
   ) {
-    /** @var ApplicationStorage $applicationStorage */
-    $applicationStorage = $entityTypeManager->getStorage('membership_application');
-
-    /** @var GuestPassStorage $guestPassStorage */
-    $guestPassStorage = $entityTypeManager->getStorage('membership_guest');
-
-    $this->applicationStorage = $applicationStorage;
-    $this->guestPassStorage = $guestPassStorage;
+    $this->entityTypeManager = $entityTypeManager;
     $this->membershipSettings = new MembershipSettings($configFactory);
     $this->fileService = $fileService;
     $this->googleService = $googleService;
     $this->logger = $loggerFactory->get('esn_membership_manager');
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public static function create(ContainerInterface $container): self {
     /** @var EntityTypeManagerInterface $entityTypeManager */
     $entityTypeManager = $container->get('entity_type.manager');
@@ -107,10 +88,10 @@ class ScanController extends ControllerBase {
     }
 
     if ($isESNcard) {
-      $application = $this->applicationStorage->getByESNcard($identifier);
+      $application = Application::storage($this->entityTypeManager)->getByESNcard($identifier);
     }
     elseif ($isPass) {
-      $application = $this->applicationStorage->getByPassToken($identifier);
+      $application = Application::storage($this->entityTypeManager)->getByPassToken($identifier);
     }
 
     if (empty($application)) {
@@ -162,7 +143,7 @@ class ScanController extends ControllerBase {
   }
 
   protected function scanGuest(string $identifier): JsonResponse {
-    $guestPass = $this->guestPassStorage->getByPassToken($identifier);
+    $guestPass = GuestPass::storage($this->entityTypeManager)->getByPassToken($identifier);
     $referrer = $guestPass?->getReferer();
 
     if (empty($guestPass) || empty($referrer)) {

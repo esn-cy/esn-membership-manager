@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Controller;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -45,10 +43,9 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
     parent::setUp();
 
     $this->applicationStorage = $this->createMock(ApplicationStorage::class);
-    $this->entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $this->entityTypeManager->method('getStorage')
-      ->with('membership_application')
-      ->willReturn($this->applicationStorage);
+    $this->entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+    ]);
 
     $this->fileService = $this->createMock(FileService::class);
     $this->csrfTokenGenerator = $this->createMock(CsrfTokenGenerator::class);
@@ -62,10 +59,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
     $this->container->set('url_generator', $urlGenerator);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCreate(): void {
     $container = $this->createMock(ContainerInterface::class);
     $container->method('get')
@@ -82,10 +75,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
     $this->assertInstanceOf(ApplicationController::class, $controller);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testPreviewImage(): void {
     $file = $this->createMock(FileInterface::class);
     $file->method('createFileUrl')->with(FALSE)->willReturn('/sites/default/files/photo.png');
@@ -103,10 +92,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('base:sites/default/files/photo.png', $build['image']['#uri']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testPreviewPdf(): void {
     $file = $this->createMock(FileInterface::class);
     $file->method('createFileUrl')->with(FALSE)->willReturn('https://example.com/doc.pdf');
@@ -124,10 +109,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('https://example.com/doc.pdf', $build['iframe']['#context']['url']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testPreviewOtherFileType(): void {
     $file = $this->createMock(FileInterface::class);
     $file->method('createFileUrl')->with(FALSE)->willReturn('https://example.com/file.docx');
@@ -144,10 +125,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
     $this->assertArrayHasKey('message', $build);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testViewApplicationNotFound(): void {
     $this->applicationStorage->expects($this->once())
       ->method('load')
@@ -164,10 +141,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
     $this->assertArrayHasKey('#markup', $build);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testViewApplicationFound(): void {
     $app = $this->createMock(ApplicationInterface::class);
     $app->method('getValue')->willReturnCallback(function ($field) {
@@ -206,10 +179,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
     $this->assertArrayHasKey('#fieldData', $build);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testViewApplicationWithUnavailableFiles(): void {
     $app = $this->createMock(ApplicationInterface::class);
     $app->method('getValue')->willReturnCallback(function ($field) {
@@ -245,10 +214,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
     $this->assertNull($build['#urls']['photo']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testSuccessPage(): void {
     $controller = new ApplicationController(
       $this->entityTypeManager,
@@ -260,10 +225,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
     $this->assertArrayHasKey('#markup', $build);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testViewESNcardNotFound(): void {
     $this->applicationStorage->expects($this->once())
       ->method('load')
@@ -280,10 +241,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
     $this->assertArrayHasKey('#markup', $build);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testViewESNcardFound(): void {
     $app = $this->createMock(ApplicationInterface::class);
     $app->method('getValue')->willReturnCallback(function ($field) {
@@ -323,8 +280,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
   }
 
   /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    * @throws Exception
    */
   public function testGenerateFacePDFWithEmptyApplications(): void {
@@ -347,8 +302,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
   }
 
   /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    * @throws Exception
    */
   public function testGenerateFacePDFWithApplicationsAndImages(): void {
@@ -395,8 +348,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
   }
 
   /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    * @throws Exception
    */
   public function testGenerateFacePDFWithCorruptedOrInvalidImage(): void {
@@ -442,8 +393,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
   }
 
   /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    * @throws Exception
    */
   public function testGenerateFacePDFWithMissingOrNonExistentPhoto(): void {
@@ -482,10 +431,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
     $this->assertNotEmpty($response->getContent());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testViewApplicationWithFreePassAndReferencedFilesAndUndeterminedNationality(): void {
     $app = $this->createMock(ApplicationInterface::class);
     $app->method('getValue')->willReturnCallback(function ($field) {
@@ -529,8 +474,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
   }
 
   /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    * @throws Exception
    */
   public function testGenerateFacePDFWithMultiPageImageGrid(): void {
@@ -579,8 +522,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
   }
 
   /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    * @throws Exception
    */
   public function testGenerateFacePDFWithZeroDimensionImage(): void {
@@ -625,8 +566,6 @@ class ApplicationControllerTest extends MembershipManagerTestCase {
   }
 
   /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    * @throws Exception
    */
   public function testGenerateFacePDFWithCorruptImageSkipsGracefully(): void {

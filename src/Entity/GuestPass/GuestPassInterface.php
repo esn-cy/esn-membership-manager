@@ -3,11 +3,19 @@
 namespace Drupal\esn_membership_manager\Entity\GuestPass;
 
 use Drupal\Core\Datetime\DrupalDateTime;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationInterface;
 use Drupal\omnia\Entity\EnumBackedEntityInterface;
 use Exception;
 
 interface GuestPassInterface extends EnumBackedEntityInterface {
+
+  /**
+   * {@inheritDoc}
+   */
+  public static function storage(
+    EntityTypeManagerInterface|null $entityTypeManager = NULL,
+  ): GuestPassStorageInterface;
 
   /**
    * Retrieves the Application entity that referred this guest pass.

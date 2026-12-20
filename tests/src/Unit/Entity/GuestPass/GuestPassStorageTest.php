@@ -6,16 +6,8 @@ namespace Drupal\Tests\esn_membership_manager\Unit\Entity\GuestPass;
 
 use DateInterval;
 use Drupal\Core\Datetime\DrupalDateTime;
-use Drupal\Core\Entity\ContentEntityInterface;
-use Drupal\Core\Entity\ContentEntityStorageBase;
-use Drupal\Core\Entity\ContentEntityTypeInterface;
-use Drupal\Core\Entity\EntityInterface;
-use Drupal\Core\Entity\EntityStorageBase;
-use Drupal\Core\Entity\EntityTypeBundleInfoInterface;
-use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Entity\Query\ConditionInterface;
 use Drupal\Core\Entity\Query\QueryInterface;
-use Drupal\esn_membership_manager\Entity\GuestPass\GuestPass;
 use Drupal\esn_membership_manager\Entity\GuestPass\GuestPassField;
 use Drupal\esn_membership_manager\Entity\GuestPass\GuestPassInterface;
 use Drupal\esn_membership_manager\Entity\GuestPass\GuestPassStorage;
@@ -23,8 +15,6 @@ use Drupal\omnia\Entity\EnumBackedEntityInterface;
 use Drupal\Tests\esn_membership_manager\Unit\MembershipManagerTestCase;
 use Exception;
 use PHPUnit\Framework\MockObject\MockObject;
-use ReflectionException;
-use ReflectionProperty;
 
 /**
  * Unit tests for GuestPassStorage.
@@ -55,157 +45,6 @@ class GuestPassStorageTest extends MembershipManagerTestCase {
     $query->method('orConditionGroup')->willReturn($group);
 
     return $query;
-  }
-
-  /**
-   * @throws ReflectionException
-   */
-  public function testCreate(): void {
-    $storage = $this->getMockBuilder(GuestPassStorage::class)
-      ->disableOriginalConstructor()
-      ->onlyMethods(['doCreate'])
-      ->getMock();
-
-    $entityType = $this->createMock(ContentEntityTypeInterface::class);
-    $entityType->method('getClass')->willReturn(GuestPass::class);
-    $entityType->method('getKey')->willReturn(FALSE);
-
-    $bundleInfo = $this->createMock(EntityTypeBundleInfoInterface::class);
-    $bundleInfo->method('getBundleInfo')->willReturn([]);
-
-    $bundleInfoProp = new ReflectionProperty(ContentEntityStorageBase::class, 'entityTypeBundleInfo');
-    $bundleInfoProp->setValue($storage, $bundleInfo);
-
-    $entityTypeProp = new ReflectionProperty($storage, 'entityType');
-    $entityTypeProp->setValue($storage, $entityType);
-
-    $entityTypeIdProp = new ReflectionProperty($storage, 'entityTypeId');
-    $entityTypeIdProp->setValue($storage, 'membership_guest');
-
-    $baseEntityClassProp = new ReflectionProperty(EntityStorageBase::class, 'baseEntityClass');
-    $baseEntityClassProp->setValue($storage, GuestPass::class);
-
-    $guestPass = $this->createMock(GuestPassInterface::class);
-    $storage->method('doCreate')->willReturn($guestPass);
-
-    $result = $storage->create(['name' => 'John']);
-    $this->assertSame($guestPass, $result);
-
-    $otherEntity = $this->createMock(ContentEntityInterface::class);
-    $storage2 = $this->getMockBuilder(GuestPassStorage::class)
-      ->disableOriginalConstructor()
-      ->onlyMethods(['doCreate'])
-      ->getMock();
-    $baseEntityClassProp->setValue($storage2, GuestPass::class);
-    $bundleInfoProp->setValue($storage2, $bundleInfo);
-    $entityTypeProp->setValue($storage2, $entityType);
-    $entityTypeIdProp->setValue($storage2, 'membership_guest');
-    $storage2->method('doCreate')->willReturn($otherEntity);
-
-    $this->assertNull($storage2->create(['name' => 'Other']));
-  }
-
-  /**
-   * @throws ReflectionException
-   */
-  public function testLoad(): void {
-    $storage = $this->getMockBuilder(GuestPassStorage::class)
-      ->disableOriginalConstructor()
-      ->onlyMethods(['doLoadMultiple', 'postLoad'])
-      ->getMock();
-
-    $entityType = $this->createMock(EntityTypeInterface::class);
-    $entityType->method('isStaticallyCacheable')->willReturn(FALSE);
-
-    $entityTypeProp = new ReflectionProperty($storage, 'entityType');
-    $entityTypeProp->setValue($storage, $entityType);
-
-    $guestPass = $this->createMock(GuestPassInterface::class);
-    $guestPass->method('id')->willReturn('1');
-
-    $otherEntity = $this->createMock(EntityInterface::class);
-    $otherEntity->method('id')->willReturn('2');
-
-    $storage->method('doLoadMultiple')->willReturnCallback(function (array $ids) use ($guestPass, $otherEntity) {
-      $id = reset($ids);
-      if ((string) $id === '1') {
-        return ['1' => $guestPass];
-      }
-      if ((string) $id === '2') {
-        return ['2' => $otherEntity];
-      }
-      return [];
-    });
-
-    $this->assertSame($guestPass, $storage->load('1'));
-    $this->assertNull($storage->load('2'));
-    $this->assertNull($storage->load('3'));
-  }
-
-  /**
-   * @throws ReflectionException
-   */
-  public function testLoadMultiple(): void {
-    $storage = $this->getMockBuilder(GuestPassStorage::class)
-      ->disableOriginalConstructor()
-      ->onlyMethods(['doLoadMultiple', 'postLoad'])
-      ->getMock();
-
-    $entityType = $this->createMock(EntityTypeInterface::class);
-    $entityType->method('isStaticallyCacheable')->willReturn(FALSE);
-
-    $entityTypeProp = new ReflectionProperty($storage, 'entityType');
-    $entityTypeProp->setValue($storage, $entityType);
-
-    $guestPass = $this->createMock(GuestPassInterface::class);
-    $guestPass->method('id')->willReturn('1');
-
-    $otherEntity = $this->createMock(EntityInterface::class);
-    $otherEntity->method('id')->willReturn('2');
-
-    $storage->method('doLoadMultiple')->with(['1', '2'])->willReturn([
-      '1' => $guestPass,
-      '2' => $otherEntity,
-    ]);
-
-    $result = $storage->loadMultiple(['1', '2']);
-    $this->assertCount(1, $result);
-    $this->assertSame($guestPass, $result['1']);
-  }
-
-  /**
-   * @throws ReflectionException
-   */
-  public function testLoadByProperties(): void {
-    $storage = $this->getMockBuilder(GuestPassStorage::class)
-      ->disableOriginalConstructor()
-      ->onlyMethods(['getQuery', 'buildPropertyQuery', 'doLoadMultiple', 'postLoad'])
-      ->getMock();
-
-    $entityType = $this->createMock(EntityTypeInterface::class);
-    $entityType->method('isStaticallyCacheable')->willReturn(FALSE);
-
-    $entityTypeProp = new ReflectionProperty($storage, 'entityType');
-    $entityTypeProp->setValue($storage, $entityType);
-
-    $query = $this->createQueryMock();
-    $query->method('execute')->willReturn(['1', '2']);
-    $storage->method('getQuery')->willReturn($query);
-
-    $guestPass = $this->createMock(GuestPassInterface::class);
-    $guestPass->method('id')->willReturn('1');
-
-    $otherEntity = $this->createMock(EntityInterface::class);
-    $otherEntity->method('id')->willReturn('2');
-
-    $storage->method('doLoadMultiple')->with(['1', '2'])->willReturn([
-      '1' => $guestPass,
-      '2' => $otherEntity,
-    ]);
-
-    $result = $storage->loadByProperties(['name' => 'John']);
-    $this->assertCount(1, $result);
-    $this->assertSame($guestPass, $result['1']);
   }
 
   public function testGetByPassToken(): void {

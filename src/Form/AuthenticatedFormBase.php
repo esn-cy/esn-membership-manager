@@ -2,8 +2,6 @@
 
 namespace Drupal\esn_membership_manager\Form;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Component\Render\MarkupInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
@@ -19,8 +17,8 @@ use Drupal\Core\Render\Markup;
 use Drupal\Core\Site\Settings;
 use Drupal\Core\Url;
 use Drupal\esn_membership_manager\Config\MembershipSettings;
+use Drupal\esn_membership_manager\Entity\Application\Application;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationInterface;
-use Drupal\esn_membership_manager\Entity\Application\ApplicationStorage;
 use Drupal\esn_membership_manager\Service\AppleService;
 use Drupal\esn_membership_manager\Service\GoogleService;
 use Exception;
@@ -32,7 +30,7 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
 abstract class AuthenticatedFormBase extends FormBase {
 
   protected Connection $database;
-  protected ApplicationStorage $applicationStorage;
+  protected EntityTypeManagerInterface $entityTypeManager;
   protected ClientInterface $httpClient;
   protected MembershipSettings $membershipSettings;
   protected Settings $settings;
@@ -44,10 +42,6 @@ abstract class AuthenticatedFormBase extends FormBase {
   protected ?string $authenticatedEmail = NULL;
   protected bool $isDialogAdded = FALSE;
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function __construct(
     Connection $database,
     EntityTypeManagerInterface $entityTypeManager,
@@ -59,11 +53,8 @@ abstract class AuthenticatedFormBase extends FormBase {
     AppleService $appleService,
     LoggerChannelFactoryInterface $loggerFactory,
   ) {
-    /** @var ApplicationStorage $applicationStorage */
-    $applicationStorage = $entityTypeManager->getStorage('membership_application');
-
     $this->database = $database;
-    $this->applicationStorage = $applicationStorage;
+    $this->entityTypeManager = $entityTypeManager;
     $this->httpClient = $httpClient;
     $this->membershipSettings = new MembershipSettings($configFactory);
     $this->settings = $settings;
@@ -73,10 +64,6 @@ abstract class AuthenticatedFormBase extends FormBase {
     $this->logger = $loggerFactory->get('esn_membership_manager');
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public static function create(ContainerInterface $container): self {
     /** @var Connection $database */
     $database = $container->get('database');
@@ -195,7 +182,7 @@ abstract class AuthenticatedFormBase extends FormBase {
   public function sendCode(array &$form, FormStateInterface $form_state): void {
     $email = trim($form_state->getValue('email'));
 
-    $emailExists = $this->applicationStorage->countByEmail($email) > 0;
+    $emailExists = Application::storage($this->entityTypeManager)->countByEmail($email) > 0;
 
     if ($this->getAuthenticationType() == 'register' && $emailExists) {
       $form_state->set('api_message', $this->t('You have already made an application with this email address.'));
@@ -517,7 +504,7 @@ abstract class AuthenticatedFormBase extends FormBase {
       return NULL;
     }
 
-    $application = $this->applicationStorage->getByEmailAddress($this->authenticatedEmail);
+    $application = Application::storage($this->entityTypeManager)->getByEmailAddress($this->authenticatedEmail);
     if (empty($application)) {
       $this->messenger()->addError($this->t('No active application found for this email.'));
       if ($throw) {

@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Drupal\esn_membership_manager\Plugin\DashboardSection;
 
 use DateInterval;
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -24,8 +22,8 @@ use Drupal\esn_membership_manager\Dashboard\UI\DashboardBadge;
 use Drupal\esn_membership_manager\Dashboard\UI\DashboardPanel;
 use Drupal\esn_membership_manager\Dashboard\UI\DashboardSectionBuilder;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationInterface;
+use Drupal\esn_membership_manager\Entity\GuestPass\GuestPass;
 use Drupal\esn_membership_manager\Entity\GuestPass\GuestPassField;
-use Drupal\esn_membership_manager\Entity\GuestPass\GuestPassStorage;
 use Drupal\esn_membership_manager\Service\GuestPassService;
 use Exception;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -54,7 +52,7 @@ class GuestPassSection extends DashboardSectionPluginBase implements Interactive
   ];
 
   protected MembershipSettings $membershipSettings;
-  protected GuestPassStorage $guestPassStorage;
+  protected EntityTypeManagerInterface $entityTypeManager;
   protected GuestPassService $guestPassService;
   protected MessengerInterface $messenger;
   protected LoggerChannelInterface $logger;
@@ -65,9 +63,6 @@ class GuestPassSection extends DashboardSectionPluginBase implements Interactive
    * @param array<string, mixed> $configuration Plugin configuration array.
    * @param string $plugin_id The plugin ID.
    * @param mixed $plugin_definition The plugin implementation definition.
-   *
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    */
   public function __construct(
     array $configuration,
@@ -81,11 +76,8 @@ class GuestPassSection extends DashboardSectionPluginBase implements Interactive
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
 
-    /** @var GuestPassStorage $guestPassStorage */
-    $guestPassStorage = $entityTypeManager->getStorage('membership_guest');
-
     $this->membershipSettings = new MembershipSettings($configFactory);
-    $this->guestPassStorage = $guestPassStorage;
+    $this->entityTypeManager = $entityTypeManager;
     $this->guestPassService = $guestPassService;
     $this->messenger = $messenger;
     $this->logger = $loggerFactory->get('esn_membership_manager');
@@ -93,9 +85,6 @@ class GuestPassSection extends DashboardSectionPluginBase implements Interactive
 
   /**
    * {@inheritDoc}
-   *
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    */
   public static function create(
     ContainerInterface $container,
@@ -152,13 +141,12 @@ class GuestPassSection extends DashboardSectionPluginBase implements Interactive
         ),
       );
 
-    $activePasses = $this->guestPassStorage->getActiveByReferrerID($application->id());
+    $activePasses = GuestPass::storage($this->entityTypeManager)->getActiveByReferrerID($application->id());
     if (!empty($activePasses)) {
       $rows = [];
       $now = new DrupalDateTime();
 
       foreach ($activePasses as $pass) {
-        /** @noinspection PhpUnhandledExceptionInspection */
         $status = $pass->getApprovalStatus();
         if ($status === 'Approved') {
           $statusBadge = new DashboardBadge($this->t('Active'), BadgeVariant::Success, 'check_circle');

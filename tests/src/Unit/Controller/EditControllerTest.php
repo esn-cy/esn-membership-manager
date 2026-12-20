@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Controller;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Database\Query\ConditionInterface;
 use Drupal\Core\Database\Query\SelectInterface;
@@ -29,6 +27,7 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * @covers       \Drupal\esn_membership_manager\Controller\EditController
  * @uses         \Drupal\esn_membership_manager\Config\MembershipSettings
+ * @uses         \Drupal\esn_membership_manager\Entity\Application\Application
  * @uses         \Drupal\esn_membership_manager\Entity\Application\ApplicationField
  * @group esn_membership_manager
  * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
@@ -53,10 +52,9 @@ class EditControllerTest extends MembershipManagerTestCase {
     parent::setUp();
 
     $this->applicationStorage = $this->createMock(ApplicationStorage::class);
-    $this->entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $this->entityTypeManager->method('getStorage')
-      ->with('membership_application')
-      ->willReturn($this->applicationStorage);
+    $this->entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+    ]);
 
     $this->fileService = $this->createMock(FileService::class);
     $this->database = $this->createMock(Connection::class);
@@ -65,10 +63,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->logger = $this->createMock(LoggerChannelInterface::class);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCreate(): void {
     $configFactory = $this->getConfigFactoryStub([
       MembershipSettings::getConfigName() => [],
@@ -94,10 +88,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertInstanceOf(EditController::class, $controller);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testEditApplicationEmptyIdReturns400(): void {
     $configFactory = $this->getConfigFactoryStub([
       MembershipSettings::getConfigName() => [],
@@ -121,10 +111,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('No ID was provided.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testEditApplicationInvalidIdReturns400(): void {
     $configFactory = $this->getConfigFactoryStub([
       MembershipSettings::getConfigName() => [],
@@ -148,10 +134,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('An invalid ID was provided.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testEditApplicationNotFoundReturns404(): void {
     $this->applicationStorage->expects($this->once())
       ->method('load')
@@ -180,10 +162,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Application not found.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testEditApplicationSuccess(): void {
     $app = $this->createMock(ApplicationInterface::class);
     $app->method('getValue')->willReturnCallback(function ($field) {
@@ -229,10 +207,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Application updated successfully.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testEditApplicationSaveThrows500(): void {
     $app = $this->createMock(ApplicationInterface::class);
     $app->method('getValue')->willReturn(FALSE);
@@ -269,10 +243,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('There was a problem updating the application.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCropPhotoMissingIdReturns400(): void {
     $configFactory = $this->getConfigFactoryStub([
       MembershipSettings::getConfigName() => [],
@@ -296,10 +266,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('No ID was provided.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCropPhotoMissingImageReturns400(): void {
     $configFactory = $this->getConfigFactoryStub([
       MembershipSettings::getConfigName() => [],
@@ -323,10 +289,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('No cropped image was provided.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCropPhotoInvalidBase64FormatReturns400(): void {
     $configFactory = $this->getConfigFactoryStub([
       MembershipSettings::getConfigName() => [],
@@ -350,10 +312,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('An invalid cropped image was provided.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCropPhotoFailedToDecodeImageReturns400(): void {
     $configFactory = $this->getConfigFactoryStub([
       MembershipSettings::getConfigName() => [],
@@ -383,10 +341,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Failed to decode image.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCropPhotoApplicationNotFoundReturns404(): void {
     $this->applicationStorage->expects($this->once())
       ->method('load')
@@ -416,10 +370,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Application not found.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCropPhotoNoFacePhotoReturns404(): void {
     $app = $this->createMock(ApplicationInterface::class);
     $app->method('getFacePhoto')->willReturn(NULL);
@@ -452,10 +402,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('No face photo was found for this application.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCropPhotoReplaceFileDataFailsReturns500(): void {
     $photo = $this->createMock(FileInterface::class);
     $photo->method('id')->willReturn('45');
@@ -496,10 +442,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Unable to write file.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCropPhotoSuccess(): void {
     $photo = $this->createMock(FileInterface::class);
     $photo->method('id')->willReturn('45');
@@ -541,10 +483,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Photo cropped successfully.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testEditApplicationWalletSyncApprovedAndThrowsExceptions(): void {
     $app = $this->createMock(ApplicationInterface::class);
     $app->method('isApproved')->willReturn(TRUE);
@@ -589,10 +527,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(200, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testEditApplicationWalletSyncAppleSuccess(): void {
     $app = $this->createMock(ApplicationInterface::class);
     $app->method('isApproved')->willReturn(TRUE);
@@ -642,10 +576,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(200, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCropPhotoInvalidNonNumericIdReturns400(): void {
     $configFactory = $this->getConfigFactoryStub([MembershipSettings::getConfigName() => []]);
     $controller = new EditController(
@@ -663,10 +593,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(400, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCropPhotoApprovedWithWalletUpdatesAndCatches(): void {
     $photo = $this->createMock(FileInterface::class);
     $photo->method('id')->willReturn('45');
@@ -722,10 +648,6 @@ class EditControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(200, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCropPhotoAppleSelectThrowsExceptionLogsError(): void {
     $photo = $this->createMock(FileInterface::class);
     $photo->method('id')->willReturn('45');

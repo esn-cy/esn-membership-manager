@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Form;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Action\ActionBase;
 use Drupal\Core\Action\ActionManager;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormState;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Messenger\MessengerInterface;
@@ -24,6 +21,7 @@ use Exception;
  * Unit tests for ViewApplicationsForm.
  *
  * @covers \Drupal\esn_membership_manager\Form\ViewApplicationsForm
+ * @uses   Application
  * @group esn_membership_manager
  */
 class ViewApplicationsFormTest extends MembershipManagerTestCase {
@@ -39,8 +37,6 @@ class ViewApplicationsFormTest extends MembershipManagerTestCase {
   private ViewApplicationsForm $form;
 
   /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    * @throws Exception
    */
   protected function setUp(): void {
@@ -52,8 +48,9 @@ class ViewApplicationsFormTest extends MembershipManagerTestCase {
     $this->logger = $this->createMock(LoggerChannelInterface::class);
     $this->messenger = $this->createMock(MessengerInterface::class);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($this->applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+    ]);
 
     $this->container->set('entity_type.manager', $entityTypeManager);
     $this->container->set('plugin.manager.action', $this->actionManager);
@@ -75,10 +72,6 @@ class ViewApplicationsFormTest extends MembershipManagerTestCase {
     $this->assertEquals('esn_membership_manager_view_applications', $this->form->getFormId());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCreate(): void {
     $form = ViewApplicationsForm::create($this->container);
     $this->assertInstanceOf(ViewApplicationsForm::class, $form);

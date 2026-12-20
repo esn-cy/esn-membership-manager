@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Plugin\DashboardSection;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Datetime\DrupalDateTime;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormState;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Messenger\MessengerInterface;
@@ -26,6 +23,7 @@ use Exception;
  *
  * @covers       \Drupal\esn_membership_manager\Plugin\DashboardSection\GuestPassSection
  * @uses         \Drupal\esn_membership_manager\Config\MembershipSettings
+ * @uses         \Drupal\esn_membership_manager\Entity\GuestPass\GuestPass
  * @uses         \Drupal\esn_membership_manager\Dashboard\DashboardSectionPluginBase
  * @uses         \Drupal\esn_membership_manager\Dashboard\UI\BadgeVariant
  * @uses         \Drupal\esn_membership_manager\Dashboard\UI\DashboardBadge
@@ -55,8 +53,6 @@ class GuestPassSectionTest extends MembershipManagerTestCase {
   private GuestPassSection $section;
 
   /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    * @throws Exception
    */
   protected function setUp(): void {
@@ -67,8 +63,9 @@ class GuestPassSectionTest extends MembershipManagerTestCase {
     $this->messenger = $this->createMock(MessengerInterface::class);
     $this->logger = $this->createMock(LoggerChannelInterface::class);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_guest')->willReturn($this->guestPassStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_guest' => $this->guestPassStorage,
+    ]);
 
     $configFactory = $this->getConfigFactoryStub([
       MembershipSettings::getConfigName() => [
@@ -209,8 +206,6 @@ class GuestPassSectionTest extends MembershipManagerTestCase {
   /**
    * Tests submitAction() success and exception error reporting.
    *
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    * @throws Exception
    */
   public function testSubmitActionSuccessAndException(): void {

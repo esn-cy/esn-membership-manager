@@ -2,8 +2,6 @@
 
 namespace Drupal\esn_membership_manager\Controller;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Database\Connection;
@@ -12,8 +10,8 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\esn_membership_manager\Config\MembershipSettings;
+use Drupal\esn_membership_manager\Entity\Application\Application;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
-use Drupal\esn_membership_manager\Entity\Application\ApplicationStorage;
 use Drupal\esn_membership_manager\Service\AppleService;
 use Drupal\esn_membership_manager\Service\FileService;
 use Drupal\esn_membership_manager\Service\GoogleService;
@@ -25,7 +23,6 @@ use Symfony\Component\HttpFoundation\Request;
 
 class EditController extends ControllerBase {
 
-  protected ApplicationStorage $applicationStorage;
   protected MembershipSettings $membershipSettings;
   protected FileService $fileService;
   protected Connection $database;
@@ -33,10 +30,6 @@ class EditController extends ControllerBase {
   protected AppleService $appleService;
   protected LoggerChannelInterface $logger;
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function __construct(
     EntityTypeManagerInterface $entityTypeManager,
     ConfigFactoryInterface $configFactory,
@@ -46,10 +39,7 @@ class EditController extends ControllerBase {
     AppleService $appleService,
     LoggerChannelFactoryInterface $loggerFactory,
   ) {
-    /** @var ApplicationStorage $applicationStorage */
-    $applicationStorage = $entityTypeManager->getStorage('membership_application');
-
-    $this->applicationStorage = $applicationStorage;
+    $this->entityTypeManager = $entityTypeManager;
     $this->membershipSettings = new MembershipSettings($configFactory);
     $this->fileService = $fileService;
     $this->database = $database;
@@ -58,10 +48,6 @@ class EditController extends ControllerBase {
     $this->logger = $loggerFactory->get('esn_membership_manager');
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public static function create(ContainerInterface $container): self {
     /** @var EntityTypeManagerInterface $entityTypeManager */
     $entityTypeManager = $container->get('entity_type.manager');
@@ -107,7 +93,7 @@ class EditController extends ControllerBase {
       return new JsonResponse(['status' => 'error', 'message' => 'An invalid ID was provided.'], 400);
     }
 
-    $application = $this->applicationStorage->load($applicationID);
+    $application = Application::storage($this->entityTypeManager)->load($applicationID);
 
     if (empty($application)) {
       return new JsonResponse(['status' => 'error', 'message' => 'Application not found.'], 404);
@@ -220,7 +206,7 @@ class EditController extends ControllerBase {
       return new JsonResponse(['status' => 'error', 'message' => 'Failed to decode image.'], 400);
     }
 
-    $application = $this->applicationStorage->load($applicationID);
+    $application = Application::storage($this->entityTypeManager)->load($applicationID);
 
     if (empty($application)) {
       return new JsonResponse(['status' => 'error', 'message' => 'Application not found.'], 404);

@@ -5,16 +5,14 @@
 
 namespace Drupal\esn_membership_manager\Controller;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Access\CsrfTokenGenerator;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Link;
 use Drupal\Core\Url;
+use Drupal\esn_membership_manager\Entity\Application\Application;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
-use Drupal\esn_membership_manager\Entity\Application\ApplicationStorage;
 use Drupal\esn_membership_manager\Service\FileService;
 use Drupal\file\FileInterface;
 use Exception;
@@ -30,33 +28,19 @@ use Throwable;
  */
 class ApplicationController extends ControllerBase {
 
-  protected ApplicationStorage $applicationStorage;
   protected FileService $fileService;
   protected CsrfTokenGenerator $csrfTokenGenerator;
 
-  /**
-   * Constructs a ApplicationController object.
-   *
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function __construct(
     EntityTypeManagerInterface $entityTypeManager,
     FileService $fileService,
     CsrfTokenGenerator $csrfTokenGenerator,
   ) {
-    /** @var ApplicationStorage $applicationStorage */
-    $applicationStorage = $entityTypeManager->getStorage('membership_application');
-
-    $this->applicationStorage = $applicationStorage;
+    $this->entityTypeManager = $entityTypeManager;
     $this->fileService = $fileService;
     $this->csrfTokenGenerator = $csrfTokenGenerator;
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public static function create(ContainerInterface $container): self {
     /** @var EntityTypeManagerInterface $entityTypeManager */
     $entityTypeManager = $container->get('entity_type.manager');
@@ -138,7 +122,7 @@ class ApplicationController extends ControllerBase {
    *   A render array suitable for a modal.
    */
   public function viewApplication(int $id): array {
-    $application = $this->applicationStorage->load($id);
+    $application = Application::storage($this->entityTypeManager)->load($id);
 
     if (empty($application)) {
       return [
@@ -272,7 +256,7 @@ class ApplicationController extends ControllerBase {
    *   A render array.
    */
   public function viewESNcard(int $id): array {
-    $application = $this->applicationStorage->load($id);
+    $application = Application::storage($this->entityTypeManager)->load($id);
 
     if (empty($application)) {
       return [
@@ -330,10 +314,10 @@ class ApplicationController extends ControllerBase {
     $applicationIDs = array_filter(array_map('intval', $applicationIDs));
 
     if (empty($applicationIDs)) {
-      $applications = $this->applicationStorage->getUnproducedESNcards();
+      $applications = Application::storage($this->entityTypeManager)->getUnproducedESNcards();
     }
     else {
-      $applications = $this->applicationStorage->getSelectedESNcards($applicationIDs);
+      $applications = Application::storage($this->entityTypeManager)->getSelectedESNcards($applicationIDs);
     }
 
     $pdf = new FPDF('P', 'mm', 'A4');

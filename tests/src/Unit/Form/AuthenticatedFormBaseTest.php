@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Form;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Component\Render\MarkupInterface;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Database\Query\Merge;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\Extension;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormState;
@@ -99,6 +96,7 @@ class TestAuthenticatedForm extends AuthenticatedFormBase {
  *
  * @covers \Drupal\esn_membership_manager\Form\AuthenticatedFormBase
  * @uses   \Drupal\esn_membership_manager\Config\MembershipSettings
+ * @uses   \Drupal\esn_membership_manager\Entity\Application\Application
  * @group esn_membership_manager
  */
 class AuthenticatedFormBaseTest extends MembershipManagerTestCase {
@@ -120,8 +118,6 @@ class AuthenticatedFormBaseTest extends MembershipManagerTestCase {
   private TestAuthenticatedForm $form;
 
   /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    * @throws Exception
    */
   protected function setUp(): void {
@@ -130,8 +126,9 @@ class AuthenticatedFormBaseTest extends MembershipManagerTestCase {
     $this->database = $this->createMock(Connection::class);
 
     $this->applicationStorage = $this->createMock(ApplicationStorage::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($this->applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+    ]);
 
     $this->httpClient = $this->createMock(Client::class);
 
@@ -192,10 +189,6 @@ class AuthenticatedFormBaseTest extends MembershipManagerTestCase {
     $this->form->setRequestStack($requestStack);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCreate(): void {
     $form = TestAuthenticatedForm::create($this->container);
     $this->assertInstanceOf(TestAuthenticatedForm::class, $form);
@@ -575,8 +568,9 @@ class AuthenticatedFormBaseTest extends MembershipManagerTestCase {
       ->willReturn('https://accounts.google.com/o/oauth2/v2/auth?client_id=test');
     $appleService = $this->createMock(AppleService::class);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($this->applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+    ]);
 
     $requestStack = new RequestStack();
     $request = new Request();
@@ -636,8 +630,9 @@ class AuthenticatedFormBaseTest extends MembershipManagerTestCase {
       ->willReturn('https://accounts.google.com/o/oauth2/v2/auth?client_id=test');
     $appleService = $this->createMock(AppleService::class);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($this->applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+    ]);
 
     $requestStack = new RequestStack();
     $request = new Request();
@@ -700,8 +695,9 @@ class AuthenticatedFormBaseTest extends MembershipManagerTestCase {
       )
       ->willReturn('https://appleid.apple.com/auth/authorize?client_id=test');
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($this->applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+    ]);
 
     $requestStack = new RequestStack();
     $request = new Request();
@@ -773,8 +769,9 @@ class AuthenticatedFormBaseTest extends MembershipManagerTestCase {
       )
       ->willReturn('https://appleid.apple.com/auth/authorize?client_id=test');
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($this->applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+    ]);
 
     $requestStack = new RequestStack();
     $request = new Request();
@@ -827,8 +824,9 @@ class AuthenticatedFormBaseTest extends MembershipManagerTestCase {
       ->with($this->isType('string'))
       ->willReturn('https://appleid.apple.com/auth/authorize?client_id=test');
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($this->applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+    ]);
 
     $requestStack = new RequestStack();
     $request = new Request();

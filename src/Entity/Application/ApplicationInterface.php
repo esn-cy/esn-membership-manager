@@ -3,11 +3,19 @@
 namespace Drupal\esn_membership_manager\Entity\Application;
 
 use Drupal\Core\Datetime\DrupalDateTime;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\esn_membership_manager\Object\Status;
 use Drupal\file\FileInterface;
 use Drupal\omnia\Entity\EnumBackedEntityInterface;
 
 interface ApplicationInterface extends EnumBackedEntityInterface {
+
+  /**
+   * {@inheritDoc}
+   */
+  public static function storage(
+    EntityTypeManagerInterface|null $entityTypeManager = NULL,
+  ): ApplicationStorageInterface;
 
   /**
    * Updates the last scanned field to now.

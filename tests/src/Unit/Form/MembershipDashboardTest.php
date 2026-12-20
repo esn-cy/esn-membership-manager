@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Form;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Datetime\DrupalDateTime;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\Extension;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormState;
@@ -50,6 +47,7 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
  * @covers       \Drupal\esn_membership_manager\Form\MembershipDashboard
  * @uses         \Drupal\esn_membership_manager\Form\AuthenticatedFormBase
  * @uses         \Drupal\esn_membership_manager\Config\MembershipSettings
+ * @uses         \Drupal\esn_membership_manager\Entity\Application\Application
  * @uses         \Drupal\esn_membership_manager\Dashboard\DashboardSectionManager
  * @uses         \Drupal\esn_membership_manager\Plugin\DashboardSection\ApplicationSection
  * @uses         \Drupal\esn_membership_manager\Dashboard\UI\DashboardNavItem
@@ -75,8 +73,6 @@ class MembershipDashboardTest extends MembershipManagerTestCase {
   private MembershipDashboard $form;
 
   /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    * @throws Exception
    */
   protected function setUp(): void {
@@ -110,13 +106,9 @@ class MembershipDashboardTest extends MembershipManagerTestCase {
       MembershipSettings::getConfigName() => [],
     ]);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->willReturnCallback(function ($type) {
-      return match ($type) {
-        'membership_application' => $this->applicationStorage,
-        default => NULL,
-      };
-    });
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+    ]);
 
     $this->session = new Session(new MockArraySessionStorage());
     $request = new Request();
@@ -176,9 +168,6 @@ class MembershipDashboardTest extends MembershipManagerTestCase {
 
   /**
    * Tests static create() factory resolves all services from the container.
-   *
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    */
   public function testCreate(): void {
     $form = MembershipDashboard::create($this->container);

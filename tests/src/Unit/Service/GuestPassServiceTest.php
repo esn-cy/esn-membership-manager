@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Service;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
 use Drupal\Component\Plugin\Exception\PluginException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Action\ActionManager;
 use Drupal\Core\Entity\EntityStorageException;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\esn_membership_manager\Config\MembershipSettings;
 use Drupal\esn_membership_manager\Entity\Application\Application;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
@@ -26,6 +23,7 @@ use Drupal\Tests\esn_membership_manager\Unit\MembershipManagerTestCase;
  *
  * @covers       \Drupal\esn_membership_manager\Service\GuestPassService
  * @uses         \Drupal\esn_membership_manager\Config\MembershipSettings
+ * @uses         \Drupal\esn_membership_manager\Entity\GuestPass\GuestPass
  * @group esn_membership_manager
  * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
@@ -34,8 +32,6 @@ class GuestPassServiceTest extends MembershipManagerTestCase {
   /**
    * @throws EntityStorageException
    * @throws PluginException
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    */
   public function testRequestGuestPassNormalModeApproved(): void {
     $configFactory = $this->getConfigFactoryStub([
@@ -61,8 +57,9 @@ class GuestPassServiceTest extends MembershipManagerTestCase {
       ->with(self::TEST_TERTIARY_FIRST_NAME, self::TEST_TERTIARY_LAST_NAME, self::TEST_SECONDARY_EMAIL)
       ->willReturn(1); // 1 <= 2 limit -> approved!
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_guest')->willReturn($guestPassStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_guest' => $guestPassStorage,
+    ]);
 
     $approveAction = $this->createMock(ApproveGuestPass::class);
     $approveAction->expects($this->once())->method('execute')->with($guestPass);
@@ -96,8 +93,6 @@ class GuestPassServiceTest extends MembershipManagerTestCase {
   /**
    * @throws EntityStorageException
    * @throws PluginException
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    */
   public function testRequestGuestPassNormalModeDuplicateLimitExceeded(): void {
     $configFactory = $this->getConfigFactoryStub([
@@ -116,8 +111,9 @@ class GuestPassServiceTest extends MembershipManagerTestCase {
       ->with(self::TEST_TERTIARY_FIRST_NAME, self::TEST_TERTIARY_LAST_NAME, self::TEST_SECONDARY_EMAIL)
       ->willReturn(3); // 3 > 2 limit -> NOT automatically approved!
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_guest')->willReturn($guestPassStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_guest' => $guestPassStorage,
+    ]);
 
     $approveAction = $this->createMock(ApproveGuestPass::class);
     $approveAction->expects($this->never())->method('execute');
@@ -142,8 +138,6 @@ class GuestPassServiceTest extends MembershipManagerTestCase {
   /**
    * @throws EntityStorageException
    * @throws PluginException
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    */
   public function testRequestGuestPassSpecialModeApproved(): void {
     $configFactory = $this->getConfigFactoryStub([
@@ -173,8 +167,9 @@ class GuestPassServiceTest extends MembershipManagerTestCase {
 
     $guestPassStorage->method('getActive')->with('P7D')->willReturn([$otherActivePass]);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_guest')->willReturn($guestPassStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_guest' => $guestPassStorage,
+    ]);
 
     $approveAction = $this->createMock(ApproveGuestPass::class);
     $approveAction->expects($this->once())->method('execute')->with($guestPass);
@@ -192,9 +187,7 @@ class GuestPassServiceTest extends MembershipManagerTestCase {
 
   /**
    * @throws EntityStorageException
-   * @throws InvalidPluginDefinitionException
    * @throws PluginException
-   * @throws PluginNotFoundException
    */
   public function testRequestGuestPassSpecialModePerPersonLimitExceeded(): void {
     $configFactory = $this->getConfigFactoryStub([
@@ -217,8 +210,9 @@ class GuestPassServiceTest extends MembershipManagerTestCase {
       $this->createMock(GuestPassInterface::class),
     ]);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_guest')->willReturn($guestPassStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_guest' => $guestPassStorage,
+    ]);
 
     $approveAction = $this->createMock(ApproveGuestPass::class);
     $approveAction->expects($this->never())->method('execute');
@@ -236,9 +230,7 @@ class GuestPassServiceTest extends MembershipManagerTestCase {
 
   /**
    * @throws EntityStorageException
-   * @throws InvalidPluginDefinitionException
    * @throws PluginException
-   * @throws PluginNotFoundException
    */
   public function testRequestGuestPassSpecialModeConcurrentLimitExceeded(): void {
     $configFactory = $this->getConfigFactoryStub([
@@ -268,8 +260,9 @@ class GuestPassServiceTest extends MembershipManagerTestCase {
     // 2 active special passes already (>= 2 concurrent limit)
     $guestPassStorage->method('getActive')->with('P7D')->willReturn([$pass1, $pass2]);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_guest')->willReturn($guestPassStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_guest' => $guestPassStorage,
+    ]);
 
     $approveAction = $this->createMock(ApproveGuestPass::class);
     $approveAction->expects($this->never())->method('execute');

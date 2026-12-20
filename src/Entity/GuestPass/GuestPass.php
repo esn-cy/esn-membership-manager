@@ -6,10 +6,13 @@ use DateInterval;
 use Drupal;
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Entity\EntityStorageInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\esn_membership_manager\Config\MembershipSettings;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationInterface;
 use Drupal\esn_membership_manager\Service\GoogleService;
+use Drupal\omnia\Attribute\EnumBackedEntity;
 use Drupal\omnia\Entity\EnumBackedEntityBase;
 use Exception;
 
@@ -28,7 +31,23 @@ use Exception;
  * fieldable = TRUE,
  * )
  */
+#[EnumBackedEntity(
+  id: 'membership_guest',
+  label: new TranslatableMarkup('Membership Guest Pass'),
+  handlers: [
+    'storage' => GuestPassStorage::class,
+    'access' => GuestPassAccess::class,
+  ]
+)]
 class GuestPass extends EnumBackedEntityBase implements GuestPassInterface {
+
+  public static function storage(
+    EntityTypeManagerInterface|null $entityTypeManager = NULL,
+  ): GuestPassStorageInterface {
+    $storage = parent::storage($entityTypeManager);
+    assert($storage instanceof GuestPassStorageInterface);
+    return $storage;
+  }
 
   protected static function getFieldEnumClass(): string {
     return GuestPassField::class;

@@ -4,13 +4,10 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Controller;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Config\ImmutableConfig;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Database\Query\Merge;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Routing\UrlGeneratorInterface;
@@ -28,6 +25,7 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 /**
  * @covers \Drupal\esn_membership_manager\Controller\GoogleAuthController
  * @uses   \Drupal\esn_membership_manager\Config\MembershipSettings
+ * @uses   \Drupal\esn_membership_manager\Entity\Application\Application
  * @group esn_membership_manager
  */
 class GoogleAuthControllerTest extends MembershipManagerTestCase {
@@ -45,8 +43,6 @@ class GoogleAuthControllerTest extends MembershipManagerTestCase {
   private GoogleAuthController $controller;
 
   /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    * @throws Exception
    */
   protected function setUp(): void {
@@ -57,8 +53,9 @@ class GoogleAuthControllerTest extends MembershipManagerTestCase {
     $logger = $this->createMock(LoggerChannelInterface::class);
     $this->messenger = $this->createMock(MessengerInterface::class);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($this->applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+    ]);
 
     $config = $this->createMock(ImmutableConfig::class);
     $configFactory = $this->createMock(ConfigFactoryInterface::class);
@@ -96,10 +93,6 @@ class GoogleAuthControllerTest extends MembershipManagerTestCase {
     $this->controller->setStringTranslation($this->container->get('string_translation'));
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCreate(): void {
     $controller = GoogleAuthController::create($this->container);
     $this->assertInstanceOf(GoogleAuthController::class, $controller);
@@ -123,8 +116,9 @@ class GoogleAuthControllerTest extends MembershipManagerTestCase {
     $configFactory = $this->createMock(ConfigFactoryInterface::class);
     $configFactory->method('get')->with('esn_membership_manager.settings')->willReturn($config);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($this->applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+    ]);
 
     $controller = new GoogleAuthController(
       $entityTypeManager,

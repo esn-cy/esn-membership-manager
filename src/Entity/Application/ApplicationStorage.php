@@ -7,37 +7,10 @@ use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\esn_membership_manager\Utility\ApprovalStatuses;
 use Drupal\omnia\Entity\EnumBackedEntityStorage;
 
-class ApplicationStorage extends EnumBackedEntityStorage {
-
-  public function create(array $values = []): ?ApplicationInterface {
-    $entity = parent::create($values);
-
-    return $entity instanceof ApplicationInterface ? $entity : NULL;
-  }
-
-  public function load($id): ?ApplicationInterface {
-    $entity = parent::load($id);
-
-    return $entity instanceof ApplicationInterface ? $entity : NULL;
-  }
-
-  /**
-   * @return ApplicationInterface[]
-   */
-  public function loadByProperties(array $values = []): array {
-    $entities = parent::loadByProperties($values);
-
-    return array_filter($entities, fn($entity) => $entity instanceof ApplicationInterface);
-  }
-
-  /**
-   * @return ApplicationInterface[]
-   */
-  public function loadMultiple(?array $ids = NULL): array {
-    $entities = parent::loadMultiple($ids);
-
-    return array_filter($entities, fn($entity) => $entity instanceof ApplicationInterface);
-  }
+/**
+ * @extends EnumBackedEntityStorage<ApplicationInterface>
+ */
+class ApplicationStorage extends EnumBackedEntityStorage implements ApplicationStorageInterface {
 
   public function getByIdentifier(string $identifier): ApplicationInterface|null {
     $isESNcard = preg_match("/^\d{7}[A-Z]{3}[A-Z0-9]$/", $identifier) == 1;
@@ -87,7 +60,7 @@ class ApplicationStorage extends EnumBackedEntityStorage {
   }
 
   /**
-   * @return ApplicationInterface[]
+   * {@inheritdoc}
    */
   public function search(
     string $search,
@@ -197,7 +170,7 @@ class ApplicationStorage extends EnumBackedEntityStorage {
   }
 
   /**
-   * @return ApplicationInterface[]
+   * {@inheritdoc}
    */
   public function getUnproducedESNcards(): array {
     $applicationIDs = $this->getQuery()
@@ -223,7 +196,7 @@ class ApplicationStorage extends EnumBackedEntityStorage {
   }
 
   /**
-   * @return ApplicationInterface[]
+   * {@inheritdoc}
    */
   public function getSelectedESNcards(array $ids): array {
     $applicationIDs = $this->getQuery()
@@ -248,7 +221,7 @@ class ApplicationStorage extends EnumBackedEntityStorage {
   }
 
   /**
-   * @return ApplicationInterface[]
+   * {@inheritdoc}
    */
   public function getBacklogged(): array {
     $applicationIDs = $this->getQuery()
@@ -272,7 +245,7 @@ class ApplicationStorage extends EnumBackedEntityStorage {
   }
 
   /**
-   * @return ApplicationInterface[]
+   * {@inheritdoc}
    */
   public function get2WeekDeletions(): array {
     $twoWeeksAgo = (new DrupalDateTime())->sub(new DateInterval('P14D'))->format('Y-m-d\TH:i:s');
@@ -309,7 +282,7 @@ class ApplicationStorage extends EnumBackedEntityStorage {
   }
 
   /**
-   * @return ApplicationInterface[]
+   * {@inheritdoc}
    */
   public function get1YearDeletions(): array {
     $oneYearAgo = (new DrupalDateTime())->sub(new DateInterval('P1Y'))->format('Y-m-d\TH:i:s');

@@ -16,6 +16,8 @@ use Drupal\Core\Database\Connection;
 use Drupal\Core\Database\Transaction;
 use Drupal\Core\Database\Transaction\TransactionManagerInterface;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
+use Drupal\Core\Entity\EntityStorageInterface;
+use Drupal\Core\Entity\EntityTypeInterface;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\File\FileSystemInterface;
@@ -28,6 +30,10 @@ use Drupal\Core\Messenger\MessengerInterface;
 use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\StringTranslation\TranslationInterface;
+use Drupal\esn_membership_manager\Entity\Application\Application;
+use Drupal\esn_membership_manager\Entity\Application\ApplicationStorage;
+use Drupal\esn_membership_manager\Entity\GuestPass\GuestPass;
+use Drupal\esn_membership_manager\Entity\GuestPass\GuestPassStorage;
 use PHPUnit\Framework\Constraint\Callback;
 use PHPUnit\Framework\MockObject\Exception;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -131,7 +137,7 @@ abstract class MembershipManagerTestCase extends TestCase {
     $moduleHandler->method('invokeAll')->willReturn([]);
     $this->container->set('module_handler', $moduleHandler);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
+    $entityTypeManager = $this->createEntityTypeManagerMock();
     $this->container->set('entity_type.manager', $entityTypeManager);
 
     $messenger = $this->createMock(MessengerInterface::class);
@@ -221,6 +227,45 @@ abstract class MembershipManagerTestCase extends TestCase {
    */
   public function matchesString(string $expected): Callback {
     return $this->callback(fn($actual) => (string) $actual === $expected);
+  }
+
+  /**
+   * Creates an EntityTypeManagerInterface mock configured with Omnia entity definitions.
+   *
+   * @param array<string, EntityStorageInterface> $storages
+   *   Optional map of entity type IDs to storage mocks.
+   *
+   * @return EntityTypeManagerInterface&MockObject
+   *
+   * @throws Exception
+   */
+  protected function createEntityTypeManagerMock(array $storages = []): EntityTypeManagerInterface&MockObject {
+    $definitions = [];
+    $knownTypes = [
+      'membership_application' => [Application::class, ApplicationStorage::class],
+      'membership_guest' => [GuestPass::class, GuestPassStorage::class],
+    ];
+
+    foreach ($knownTypes as $entityTypeId => [$entityClass, $defaultStorageClass]) {
+      $definition = $this->createMock(EntityTypeInterface::class);
+      $definition->method('id')->willReturn($entityTypeId);
+      $definition->method('getClass')->willReturn($entityClass);
+      $definition->method('getStorageClass')->willReturn(
+        isset($storages[$entityTypeId]) ? $storages[$entityTypeId]::class : $defaultStorageClass,
+      );
+      $definitions[$entityTypeId] = $definition;
+    }
+
+    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
+    $entityTypeManager->method('getDefinitions')->willReturn($definitions);
+
+    if (!empty($storages)) {
+      $entityTypeManager->method('getStorage')->willReturnCallback(
+        fn(string $entityTypeId) => $storages[$entityTypeId] ?? NULL,
+      );
+    }
+
+    return $entityTypeManager;
   }
 
   /**

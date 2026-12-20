@@ -4,11 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Form;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
 use Drupal\Component\Plugin\Exception\PluginException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Action\ActionManager;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormState;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Messenger\MessengerInterface;
@@ -27,7 +24,9 @@ use Symfony\Component\HttpFoundation\RequestStack;
  * Unit tests for ViewGuestPassesForm.
  *
  * @covers \Drupal\esn_membership_manager\Form\ViewGuestPassesForm
+ * @uses         \Drupal\esn_membership_manager\Entity\GuestPass\GuestPass
  * @group esn_membership_manager
+ * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 class ViewGuestPassesFormTest extends MembershipManagerTestCase {
 
@@ -41,8 +40,6 @@ class ViewGuestPassesFormTest extends MembershipManagerTestCase {
 
   /**
    * @throws PluginException
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    * @throws Exception
    */
   protected function setUp(): void {
@@ -53,8 +50,9 @@ class ViewGuestPassesFormTest extends MembershipManagerTestCase {
     $logger = $this->createMock(LoggerChannelInterface::class);
     $this->messenger = $this->createMock(MessengerInterface::class);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->with('membership_guest')->willReturn($this->guestPassStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_guest' => $this->guestPassStorage,
+    ]);
 
     $actionManager = $this->createMock(ActionManager::class);
     $actionManager->method('createInstance')->with('esn_membership_manager_approve_guest')->willReturn(
@@ -86,8 +84,6 @@ class ViewGuestPassesFormTest extends MembershipManagerTestCase {
 
   /**
    * @throws PluginException
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
    */
   public function testCreate(): void {
     $form = ViewGuestPassesForm::create($this->container);

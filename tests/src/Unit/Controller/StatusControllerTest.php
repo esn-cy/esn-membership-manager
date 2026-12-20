@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Controller;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Access\AccessResultAllowed;
 use Drupal\Core\Access\AccessResultForbidden;
 use Drupal\Core\Action\ActionInterface;
@@ -24,6 +22,7 @@ use Symfony\Component\HttpFoundation\Request;
 
 /**
  * @covers \Drupal\esn_membership_manager\Controller\StatusController
+ * @uses   \Drupal\esn_membership_manager\Entity\Application\Application
  * @group esn_membership_manager
  */
 class StatusControllerTest extends MembershipManagerTestCase {
@@ -43,10 +42,9 @@ class StatusControllerTest extends MembershipManagerTestCase {
 
     $this->actionManager = $this->createMock(ActionManager::class);
     $this->applicationStorage = $this->createMock(ApplicationStorage::class);
-    $this->entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $this->entityTypeManager->method('getStorage')
-      ->with('membership_application')
-      ->willReturn($this->applicationStorage);
+    $this->entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+    ]);
 
     $this->logger = $this->createMock(LoggerChannelInterface::class);
 
@@ -54,10 +52,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->container->set('current_user', $this->currentUser);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCreate(): void {
     $loggerFactory = $this->getLoggerFactoryMock($this->logger);
 
@@ -76,10 +70,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertInstanceOf(StatusController::class, $controller);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testMissingParametersReturns400(): void {
     $controller = new StatusController(
       $this->actionManager,
@@ -94,10 +84,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('The request was missing required parameters.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testInvalidRejectedFormatReturns400(): void {
     $controller = new StatusController(
       $this->actionManager,
@@ -115,10 +101,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Invalid rejection reason format.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testInvalidStatusFormatReturns400(): void {
     $controller = new StatusController(
       $this->actionManager,
@@ -136,10 +118,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Invalid status format provided.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testUnknownStatusReturns400(): void {
     $controller = new StatusController(
       $this->actionManager,
@@ -157,10 +135,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('An invalid status was provided.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testInvalidIdentifierFormatReturns400(): void {
     $controller = new StatusController(
       $this->actionManager,
@@ -178,10 +152,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('An invalid card number was provided.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testNonESNcardIdentifierWithPaidStatusReturns400(): void {
     $controller = new StatusController(
       $this->actionManager,
@@ -201,10 +171,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Action not allowed with this kind of identifier.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testInvalidNonNumericApplicationIdReturns400(): void {
     $controller = new StatusController(
       $this->actionManager,
@@ -222,10 +188,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('An invalid ID was provided.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testApplicationNotFoundReturns404(): void {
     $this->applicationStorage->expects($this->once())
       ->method('load')
@@ -248,10 +210,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Application not found.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testNonESNcardApplicationWithPaidStatusReturns400(): void {
     $app = $this->createMock(ApplicationInterface::class);
     $app->method('getValue')->with(ApplicationField::HasESNcard)->willReturn(FALSE);
@@ -277,10 +235,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Action not allowed for this application.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testActionPluginNotFoundReturns500(): void {
     $app = $this->createMock(ApplicationInterface::class);
     $app->method('getValue')->with(ApplicationField::HasESNcard)->willReturn(TRUE);
@@ -311,10 +265,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Action plugin not found.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testActionAccessDeniedReturns403(): void {
     $app = $this->createMock(ApplicationInterface::class);
     $app->method('getValue')->with(ApplicationField::HasESNcard)->willReturn(TRUE);
@@ -356,10 +306,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('You do not have permission to perform this action.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testChangeStatusSuccessWithApplicationId(): void {
     $app = $this->createMock(ApplicationInterface::class);
     $app->method('id')->willReturn('123');
@@ -406,10 +352,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('The status of the application has been updated.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testChangeStatusRejectedSuccessPassingFullStatus(): void {
     $app = $this->createMock(ApplicationInterface::class);
     $app->method('id')->willReturn('123');
@@ -457,10 +399,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('The status of the application has been updated.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testActionExecuteThrowsExceptionReturns500(): void {
     $app = $this->createMock(ApplicationInterface::class);
     $app->method('id')->willReturn('123');
@@ -508,10 +446,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Payment sync failed', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testChangeStatusSuccessWithESNcardNumber(): void {
     $cardNumber = '1234567ABCD';
     $app = $this->createMock(ApplicationInterface::class);
@@ -559,10 +493,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('The status of the application has been updated.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testChangeStatusESNcardNotFoundReturns404(): void {
     $cardNumber = '1234567ABCD';
     $this->applicationStorage->expects($this->once())
@@ -586,10 +516,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Application not found.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testChangeStatusSuccessWithPassToken(): void {
     $passToken = str_repeat('B', 32);
     $app = $this->createMock(ApplicationInterface::class);
@@ -637,10 +563,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('The status of the application has been updated.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testChangeStatusPassTokenNotFoundReturns404(): void {
     $passToken = str_repeat('B', 32);
     $this->applicationStorage->expects($this->once())
@@ -664,10 +586,6 @@ class StatusControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Application not found.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testChangeStatusStorageExceptionReturns500(): void {
     $this->applicationStorage->expects($this->once())
       ->method('load')

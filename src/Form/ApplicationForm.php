@@ -21,6 +21,7 @@ use Drupal\Core\Render\Markup;
 use Drupal\Core\Site\Settings;
 use Drupal\Core\Url;
 use Drupal\esn_accounts_api\Entity\Organisation;
+use Drupal\esn_membership_manager\Entity\Application\Application;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
 use Drupal\esn_membership_manager\Mail\BothConfirmationEmail;
 use Drupal\esn_membership_manager\Mail\PassConfirmationEmail;
@@ -862,7 +863,7 @@ class ApplicationForm extends AuthenticatedFormBase {
 
     $savedApplication = NULL;
     try {
-      $savedApplication = $this->applicationStorage->create($fields);
+      $savedApplication = Application::storage($this->entityTypeManager)->create($fields);
 
       $violations = $savedApplication->validate();
       if ($violations->count() > 0) {

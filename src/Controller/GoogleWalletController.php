@@ -2,15 +2,13 @@
 
 namespace Drupal\esn_membership_manager\Controller;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Routing\TrustedRedirectResponse;
-use Drupal\esn_membership_manager\Entity\Application\ApplicationStorage;
-use Drupal\esn_membership_manager\Entity\GuestPass\GuestPassStorage;
+use Drupal\esn_membership_manager\Entity\Application\Application;
+use Drupal\esn_membership_manager\Entity\GuestPass\GuestPass;
 use Drupal\esn_membership_manager\Service\GoogleService;
 use Exception;
 use GuzzleHttp\Exception\GuzzleException;
@@ -23,35 +21,18 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 class GoogleWalletController extends ControllerBase {
 
   protected GoogleService $googleService;
-  protected ApplicationStorage $applicationStorage;
-  protected GuestPassStorage $guestPassStorage;
   protected LoggerChannelInterface $logger;
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function __construct(
     GoogleService $googleService,
     EntityTypeManagerInterface $entityTypeManager,
     LoggerChannelFactoryInterface $loggerFactory,
   ) {
-    /** @var ApplicationStorage $applicationStorage */
-    $applicationStorage = $entityTypeManager->getStorage('membership_application');
-
-    /** @var GuestPassStorage $guestPassStorage */
-    $guestPassStorage = $entityTypeManager->getStorage('membership_guest');
-
     $this->googleService = $googleService;
-    $this->applicationStorage = $applicationStorage;
-    $this->guestPassStorage = $guestPassStorage;
+    $this->entityTypeManager = $entityTypeManager;
     $this->logger = $loggerFactory->get('esn_membership_manager');
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public static function create(ContainerInterface $container): self {
     /** @var GoogleService $googleService */
     $googleService = $container->get('esn_membership_manager.google_service');
@@ -87,10 +68,10 @@ class GoogleWalletController extends ControllerBase {
     }
 
     if ($isESNcard) {
-      $application = $this->applicationStorage->getByESNcard($identifier);
+      $application = Application::storage($this->entityTypeManager)->getByESNcard($identifier);
     }
     elseif ($isPass) {
-      $application = $this->applicationStorage->getByPassToken($identifier);
+      $application = Application::storage($this->entityTypeManager)->getByPassToken($identifier);
     }
 
     if (empty($application)) {
@@ -117,7 +98,7 @@ class GoogleWalletController extends ControllerBase {
   }
 
   protected function addGuest(string $identifier): TrustedRedirectResponse {
-    $guestPass = $this->guestPassStorage->getByPassToken($identifier);
+    $guestPass = GuestPass::storage($this->entityTypeManager)->getByPassToken($identifier);
     $referrer = $guestPass?->getReferer();
 
     if (empty($guestPass) || empty($referrer)) {

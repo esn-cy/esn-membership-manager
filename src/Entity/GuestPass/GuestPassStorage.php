@@ -5,39 +5,11 @@ namespace Drupal\esn_membership_manager\Entity\GuestPass;
 use DateInterval;
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\omnia\Entity\EnumBackedEntityStorage;
-use Exception;
 
-class GuestPassStorage extends EnumBackedEntityStorage {
-
-  public function create(array $values = []): ?GuestPassInterface {
-    $entity = parent::create($values);
-
-    return $entity instanceof GuestPassInterface ? $entity : NULL;
-  }
-
-  public function load($id): ?GuestPassInterface {
-    $entity = parent::load($id);
-
-    return $entity instanceof GuestPassInterface ? $entity : NULL;
-  }
-
-  /**
-   * @return GuestPassInterface[]
-   */
-  public function loadByProperties(array $values = []): array {
-    $entities = parent::loadByProperties($values);
-
-    return array_filter($entities, fn($entity) => $entity instanceof GuestPassInterface);
-  }
-
-  /**
-   * @return GuestPassInterface[]
-   */
-  public function loadMultiple(?array $ids = NULL): array {
-    $entities = parent::loadMultiple($ids);
-
-    return array_filter($entities, fn($entity) => $entity instanceof GuestPassInterface);
-  }
+/**
+ * @extends EnumBackedEntityStorage<GuestPassInterface>
+ */
+class GuestPassStorage extends EnumBackedEntityStorage implements GuestPassStorageInterface {
 
   public function getByPassToken(string $passToken): ?GuestPassInterface {
     $application = $this->getByUniqueField(GuestPassField::PassToken, $passToken);
@@ -45,16 +17,14 @@ class GuestPassStorage extends EnumBackedEntityStorage {
   }
 
   /**
-   * @param string|int $referrerID
-   * @return GuestPassInterface[]
+   * {@inheritDoc}
    */
   public function getByReferrerID(string|int $referrerID): array {
     return $this->loadByProperties([GuestPassField::RefererID->value => $referrerID]);
   }
 
   /**
-   * @return GuestPassInterface[]
-   * @throws Exception
+   * {@inheritDoc}
    */
   public function getActive(string $interval = 'P7D'): array {
     $query = $this->getQuery()
@@ -79,18 +49,18 @@ class GuestPassStorage extends EnumBackedEntityStorage {
   }
 
   /**
-   * @param string|int $referrerID
-   * @return GuestPassInterface[]
-   * @throws Exception
+   * {@inheritDoc}
    */
   public function getActiveByReferrerID(string|int $referrerID): array {
     return array_filter($this->getByReferrerID($referrerID), function (GuestPassInterface $guestPass) {
-      /** @noinspection PhpUnhandledExceptionInspection */
       $status = $guestPass->getApprovalStatus();
       return $status === 'Pending' || $status === 'Approved';
     });
   }
 
+  /**
+   * {@inheritDoc}
+   */
   public function countDuplicates(?string $name, ?string $surname, ?string $email): int {
     $query = $this->getQuery()
       ->accessCheck(FALSE);
@@ -117,7 +87,7 @@ class GuestPassStorage extends EnumBackedEntityStorage {
   }
 
   /**
-   * @return GuestPassInterface[]
+   * {@inheritDoc}
    */
   public function search(string $search, string $status, string $sortOrder, string $sortBy): array {
     $query = $this->getQuery()

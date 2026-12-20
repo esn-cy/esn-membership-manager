@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Controller;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Database\Query\Delete;
 use Drupal\Core\Database\Query\Merge;
@@ -27,6 +25,7 @@ use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
 
 /**
  * @covers       \Drupal\esn_membership_manager\Controller\AuthenticationController
+ * @uses         \Drupal\esn_membership_manager\Entity\Application\Application
  * @uses         \Drupal\esn_membership_manager\Mail\AuthenticationEmail
  * @group esn_membership_manager
  * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
@@ -50,20 +49,15 @@ class AuthenticationControllerTest extends MembershipManagerTestCase {
 
     $this->database = $this->createMock(Connection::class);
     $this->applicationStorage = $this->createMock(ApplicationStorage::class);
-    $this->entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $this->entityTypeManager->method('getStorage')
-      ->with('membership_application')
-      ->willReturn($this->applicationStorage);
+    $this->entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+    ]);
 
     $this->flood = $this->createMock(FloodInterface::class);
     $this->emailService = $this->createMock(EmailService::class);
     $this->logger = $this->createMock(LoggerChannelInterface::class);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCreate(): void {
     $loggerFactory = $this->getLoggerFactoryMock($this->logger);
 
@@ -84,10 +78,6 @@ class AuthenticationControllerTest extends MembershipManagerTestCase {
     $this->assertInstanceOf(AuthenticationController::class, $controller);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testRequestInvalidTypeReturns400(): void {
     $controller = new AuthenticationController(
       $this->database,
@@ -105,10 +95,6 @@ class AuthenticationControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Invalid authentication type.', $data['error']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testRequestMissingEmailReturns400(): void {
     $controller = new AuthenticationController(
       $this->database,
@@ -126,10 +112,6 @@ class AuthenticationControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Email is required.', $data['error']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testRequestLoginUserNotExistsReturns200WithoutSendingEmail(): void {
     $this->applicationStorage->expects($this->once())
       ->method('countByEmail')
@@ -154,10 +136,6 @@ class AuthenticationControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('A code was sent to your email address.', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testRequestFloodBlockedReturns429(): void {
     $this->applicationStorage->method('countByEmail')->willReturn(1);
 
@@ -182,10 +160,6 @@ class AuthenticationControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('You have made too many attempts. Please try again later.', $data['error']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testRequestSuccess(): void {
     $email = 'user@example.com';
     $merge = $this->createMock(Merge::class);
@@ -219,10 +193,6 @@ class AuthenticationControllerTest extends MembershipManagerTestCase {
     $this->assertStringContainsString('A code was sent to your email address', $data['message']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testVerifyMissingFieldsReturns400(): void {
     $controller = new AuthenticationController(
       $this->database,
@@ -240,10 +210,6 @@ class AuthenticationControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Email and code are required.', $data['error']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testVerifyInvalidTypeReturns400(): void {
     $controller = new AuthenticationController(
       $this->database,
@@ -261,10 +227,6 @@ class AuthenticationControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Invalid authentication type.', $data['error']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testVerifyFloodBlockedReturns429(): void {
     $email = 'blocked@example.com';
 
@@ -294,10 +256,6 @@ class AuthenticationControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('You have made too many attempts. Please try again later.', $data['error']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testVerifyCodeMismatchOrExpiredReturns401(): void {
     $email = 'user@example.com';
 
@@ -333,10 +291,6 @@ class AuthenticationControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('Invalid or expired code.', $data['error']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testVerifySuccess(): void {
     $email = 'user@example.com';
     $code = '12345678';
@@ -380,10 +334,6 @@ class AuthenticationControllerTest extends MembershipManagerTestCase {
     $this->assertEquals($email, $session->get('login_verified_email'));
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testRequestDatabaseMergeExceptionReturns500(): void {
     $email = 'user@example.com';
 
@@ -417,10 +367,6 @@ class AuthenticationControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('There was an issue while processing your request. Please try again later.', $data['error']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testVerifyFloodLimitDeleteExceptionIgnored(): void {
     $email = 'user@example.com';
 
@@ -445,10 +391,6 @@ class AuthenticationControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(429, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testVerifyDatabaseSelectExceptionReturns500(): void {
     $email = 'user@example.com';
 
@@ -480,10 +422,6 @@ class AuthenticationControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('There was an issue while processing your request. Please try again later.', $data['error']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testVerifyDatabaseDeleteExceptionReturns500(): void {
     $email = 'user@example.com';
     $code = '12345678';
@@ -526,10 +464,6 @@ class AuthenticationControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('There was an issue while processing your request. Please try again later.', $data['error']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testRequestRandomIntFailureUsesFallbackCode(): void {
     $this->applicationStorage->expects($this->once())
       ->method('countByEmail')

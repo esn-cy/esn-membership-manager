@@ -6,14 +6,12 @@
 
 namespace Drupal\esn_membership_manager\EventSubscriber;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
 use Drupal\Component\Plugin\Exception\PluginException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Action\ActionManager;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
-use Drupal\esn_membership_manager\Entity\Application\ApplicationStorage;
+use Drupal\esn_membership_manager\Entity\Application\Application;
 use Drupal\esn_membership_manager\Plugin\Action\MarkApplicationAsPaid;
 use Drupal\omnia\Event\StripeWebhookEvent;
 use Drupal\omnia\Event\StripeWebhookEventType;
@@ -23,13 +21,11 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 class StripeWebhookSubscriber implements EventSubscriberInterface {
 
   protected MarkApplicationAsPaid $markApplicationAsPaid;
-  protected ApplicationStorage $applicationStorage;
+  protected EntityTypeManagerInterface $entityTypeManager;
   protected LoggerChannelInterface $logger;
 
   /**
-   * @throws InvalidPluginDefinitionException
    * @throws PluginException
-   * @throws PluginNotFoundException
    */
   public function __construct(
     ActionManager $actionManager,
@@ -39,11 +35,8 @@ class StripeWebhookSubscriber implements EventSubscriberInterface {
     /** @var MarkApplicationAsPaid $markApplicationAsPaid */
     $markApplicationAsPaid = $actionManager->createInstance('esn_membership_manager_mark_paid');
 
-    /** @var ApplicationStorage $applicationStorage */
-    $applicationStorage = $entityTypeManager->getStorage('membership_application');
-
     $this->markApplicationAsPaid = $markApplicationAsPaid;
-    $this->applicationStorage = $applicationStorage;
+    $this->entityTypeManager = $entityTypeManager;
     $this->logger = $loggerFactory->get('esn_membership_manager');
   }
 
@@ -71,10 +64,10 @@ class StripeWebhookSubscriber implements EventSubscriberInterface {
     }
 
     if (empty($applicationID)) {
-      $application = $this->applicationStorage->getByPaymentLinkID($linkID);
+      $application = Application::storage($this->entityTypeManager)->getByPaymentLinkID($linkID);
     }
     else {
-      $application = $this->applicationStorage->load($applicationID);
+      $application = Application::storage($this->entityTypeManager)->load($applicationID);
     }
 
     if (empty($application)) {

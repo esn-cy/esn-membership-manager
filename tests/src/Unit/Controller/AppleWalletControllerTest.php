@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Controller;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Database\Query\Delete;
 use Drupal\Core\Database\Query\Insert;
@@ -35,6 +33,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 /**
  * @covers       \Drupal\esn_membership_manager\Controller\AppleWalletController
  * @uses         \Drupal\esn_membership_manager\Config\MembershipSettings
+ * @uses         \Drupal\esn_membership_manager\Entity\Application\Application
+ * @uses         \Drupal\esn_membership_manager\Entity\GuestPass\GuestPass
  * @group esn_membership_manager
  * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
@@ -65,15 +65,10 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->applicationStorage = $this->createMock(ApplicationStorage::class);
     $this->guestPassStorage = $this->createMock(GuestPassStorage::class);
 
-    $this->entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $this->entityTypeManager->method('getStorage')
-      ->willReturnCallback(function ($id) {
-        return match ($id) {
-          'membership_application' => $this->applicationStorage,
-          'membership_guest' => $this->guestPassStorage,
-          default => NULL,
-        };
-      });
+    $this->entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+      'membership_guest' => $this->guestPassStorage,
+    ]);
 
     $this->database = $this->createMock(Connection::class);
     $this->settings = new Settings(['hash_salt' => $this->hashSalt]);
@@ -86,10 +81,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     return 'ApplePass ' . $token;
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCreate(): void {
     $configFactory = $this->getConfigFactoryStub([
       MembershipSettings::getConfigName() => [],
@@ -115,10 +106,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertInstanceOf(AppleWalletController::class, $controller);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testDownloadEmptyIdentifierThrows400(): void {
     $configFactory = $this->getConfigFactoryStub([
       MembershipSettings::getConfigName() => [],
@@ -139,10 +126,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $controller->download('');
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testDownloadInvalidIdentifierThrows400(): void {
     $configFactory = $this->getConfigFactoryStub([
       MembershipSettings::getConfigName() => [],
@@ -163,10 +146,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $controller->download('invalid_format');
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testDownloadESNcardNotFoundThrows404(): void {
     $cardNumber = '1234567ABCD';
     $this->applicationStorage->expects($this->once())
@@ -193,10 +172,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $controller->download($cardNumber);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testDownloadESNcardSuccess(): void {
     $cardNumber = '1234567ABCD';
     $app = $this->createMock(ApplicationInterface::class);
@@ -232,10 +207,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('application/vnd.apple.pkpass', $response->headers->get('Content-Type'));
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testDownloadGuestPassSuccess(): void {
     $guestToken = 'GUEST' . str_repeat('A', 27);
     $referer = $this->createMock(ApplicationInterface::class);
@@ -273,10 +244,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('application/vnd.apple.pkpass', $response->headers->get('Content-Type'));
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testHandleDeviceRegistrationInvalidAuthReturns401(): void {
     $configFactory = $this->getConfigFactoryStub([
       MembershipSettings::getConfigName() => [],
@@ -299,10 +266,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(401, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testHandleDeviceRegistrationPostMissingPushTokenReturns400(): void {
     $serial = 'esncard-100';
     $configFactory = $this->getConfigFactoryStub([
@@ -326,10 +289,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(400, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testHandleDeviceRegistrationPostAlreadyExistsReturns200(): void {
     $serial = 'esncard-100';
     $select = $this->createMock(SelectInterface::class);
@@ -362,10 +321,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(200, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testHandleDeviceRegistrationPostSuccessReturns201(): void {
     $serial = 'esncard-100';
     $select = $this->createMock(SelectInterface::class);
@@ -403,10 +358,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(201, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testHandleDeviceRegistrationDeleteSuccessReturns200(): void {
     $serial = 'esncard-100';
     $delete = $this->createMock(Delete::class);
@@ -435,10 +386,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(200, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testGetUpdatablePassesNoPassesReturns204(): void {
     $select = $this->createMock(SelectInterface::class);
     $stmt = $this->createMock(StatementInterface::class);
@@ -466,10 +413,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(204, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testGetUpdatablePassesWithUpdatedPassesReturnsJsonResponse(): void {
     $serial = 'esncard-100';
     $select = $this->createMock(SelectInterface::class);
@@ -507,10 +450,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertNotEmpty($data['lastUpdated']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testGetLatestPassTypeMismatchReturns204(): void {
     $configFactory = $this->getConfigFactoryStub([
       MembershipSettings::getConfigName() => [
@@ -532,10 +471,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(204, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testGetLatestPassSuccess(): void {
     $serial = 'esncard-100';
     $passType = 'pass.org.esn.membership';
@@ -575,10 +510,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('PKPASS_BYTES', $response->getContent());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testLogMessage(): void {
     $this->flood->expects($this->once())
       ->method('isAllowed')
@@ -613,10 +544,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(200, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testDownloadFreePassSuccessWithDateCreatedFallback(): void {
     $passToken = str_repeat('B', 32);
     $app = $this->createMock(ApplicationInterface::class);
@@ -652,10 +579,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('FREE_PASS_BYTES', $response->getContent());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testDownloadServiceExceptionThrows500(): void {
     $cardNumber = '1234567ABCD';
     $app = $this->createMock(ApplicationInterface::class);
@@ -693,10 +616,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $controller->download($cardNumber);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testDownloadGuestPassNotFoundThrows404(): void {
     $guestToken = 'GUEST' . str_repeat('A', 27);
     $this->guestPassStorage->expects($this->once())
@@ -723,10 +642,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $controller->download($guestToken);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testDownloadGuestPassMissingRefererThrows404(): void {
     $guestToken = 'GUEST' . str_repeat('A', 27);
     $guestPass = $this->createMock(GuestPassInterface::class);
@@ -756,10 +671,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $controller->download($guestToken);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testDownloadGuestPassDateCreatedFallback(): void {
     $guestToken = 'GUEST' . str_repeat('A', 27);
     $referer = $this->createMock(ApplicationInterface::class);
@@ -796,10 +707,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(200, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testDownloadGuestPassServiceExceptionThrows500(): void {
     $guestToken = 'GUEST' . str_repeat('A', 27);
     $referer = $this->createMock(ApplicationInterface::class);
@@ -839,10 +746,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $controller->download($guestToken);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testHandleDeviceRegistrationInsertExceptionReturns500(): void {
     $serial = 'esncard-123';
     $deviceLib = 'device_abc';
@@ -891,10 +794,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(500, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testHandleDeviceRegistrationDeleteExceptionReturns500(): void {
     $serial = 'esncard-123';
     $deviceLib = 'device_abc';
@@ -934,10 +833,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(500, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testHandleDeviceRegistrationMethodNotAllowedReturns405(): void {
     $serial = 'esncard-123';
     $deviceLib = 'device_abc';
@@ -964,10 +859,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(405, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testGetUpdatablePassesDbExceptionReturns500(): void {
     $select = $this->createMock(SelectInterface::class);
     $select->method('fields')->willReturnSelf();
@@ -1002,10 +893,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(500, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testGetUpdatablePassesWithFreePassAndUnknownSerialsAndFallbacks(): void {
     $statement = $this->createMock(StatementInterface::class);
     $statement->method('fetchCol')->willReturn([
@@ -1061,10 +948,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertContains('esncard-888', $data['serialNumbers']);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testGetUpdatablePassesNoneUpdatedReturns204(): void {
     $statement = $this->createMock(StatementInterface::class);
     $statement->method('fetchCol')->willReturn(['esncard-888']);
@@ -1100,10 +983,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(204, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testGetLatestPassInvalidAuthReturns401(): void {
     $passType = 'pass.com.example';
     $serial = 'esncard-123';
@@ -1131,10 +1010,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(401, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testGetLatestPassUnexpectedSerialStructureReturns400(): void {
     $passType = 'pass.com.example';
     $serial = 'bad_prefix_123';
@@ -1162,10 +1037,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(400, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testGetLatestPassApplicationNotFoundReturns404(): void {
     $passType = 'pass.com.example';
     $serial = 'esncard-404';
@@ -1195,10 +1066,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(404, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testGetLatestPassCardMissingCardNumberReturns404(): void {
     $passType = 'pass.com.example';
     $serial = 'esncard-123';
@@ -1231,10 +1098,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(404, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testGetLatestPassFreePassSuccess(): void {
     $passType = 'pass.com.example';
     $serial = 'free_pass-123';
@@ -1273,10 +1136,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('FREE_PASS_BYTES', $response->getContent());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testGetLatestPassDownloadExceptionReturnsErrorResponse(): void {
     $passType = 'pass.com.example';
     $serial = 'free_pass-123';
@@ -1311,10 +1170,6 @@ class AppleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals(404, $response->getStatusCode());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testLogMessageFloodNotAllowed(): void {
     $this->flood->expects($this->once())
       ->method('isAllowed')

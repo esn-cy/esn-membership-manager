@@ -2,9 +2,7 @@
 
 namespace Drupal\esn_membership_manager\Form;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
 use Drupal\Component\Plugin\Exception\PluginException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Action\ActionManager;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormBase;
@@ -12,8 +10,8 @@ use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Url;
+use Drupal\esn_membership_manager\Entity\GuestPass\GuestPass;
 use Drupal\esn_membership_manager\Entity\GuestPass\GuestPassField;
-use Drupal\esn_membership_manager\Entity\GuestPass\GuestPassStorage;
 use Drupal\esn_membership_manager\Plugin\Action\ApproveGuestPass;
 use Exception;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -21,35 +19,28 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 
 class ViewGuestPassesForm extends FormBase {
 
-  protected GuestPassStorage $guestPassStorage;
+  protected EntityTypeManagerInterface $entityTypeManager;
   protected ApproveGuestPass $approveGuestPass;
   protected LoggerChannelInterface $logger;
 
   /**
-   * @throws InvalidPluginDefinitionException
    * @throws PluginException
-   * @throws PluginNotFoundException
    */
   public function __construct(
     EntityTypeManagerInterface $entityTypeManager,
     ActionManager $actionManager,
     LoggerChannelFactoryInterface $loggerFactory,
   ) {
-    /** @var GuestPassStorage $guestPassStorage */
-    $guestPassStorage = $entityTypeManager->getStorage('membership_guest');
-
     /** @var ApproveGuestPass $approveGuestPass */
     $approveGuestPass = $actionManager->createInstance('esn_membership_manager_approve_guest');
 
-    $this->guestPassStorage = $guestPassStorage;
+    $this->entityTypeManager = $entityTypeManager;
     $this->approveGuestPass = $approveGuestPass;
     $this->logger = $loggerFactory->get('esn_membership_manager');
   }
 
   /**
-   * @throws InvalidPluginDefinitionException
    * @throws PluginException
-   * @throws PluginNotFoundException
    */
   public static function create(ContainerInterface $container): self {
     /** @var EntityTypeManagerInterface $entityTypeManager */
@@ -160,7 +151,7 @@ class ViewGuestPassesForm extends FormBase {
       'operations' => $this->t('Operations'),
     ];
 
-    $guestPasses = $this->guestPassStorage->search($search, $status, $sortOrder, $sortBy);
+    $guestPasses = GuestPass::storage($this->entityTypeManager)->search($search, $status, $sortOrder, $sortBy);
 
     $canManage = $this->approveGuestPass->access(NULL, $this->currentUser());
 
@@ -268,7 +259,7 @@ class ViewGuestPassesForm extends FormBase {
     if (str_starts_with($name, 'approve_')) {
       $id = substr($name, 8);
       try {
-        $guestPass = $this->guestPassStorage->load($id);
+        $guestPass = GuestPass::storage($this->entityTypeManager)->load($id);
         if ($guestPass) {
           $this->approveGuestPass->execute($guestPass);
           $this->messenger()->addStatus($this->t('Guest Pass successfully approved.'));
@@ -292,7 +283,7 @@ class ViewGuestPassesForm extends FormBase {
     if (str_starts_with($name, 'delete_')) {
       $id = substr($name, 7);
       try {
-        $guestPass = $this->guestPassStorage->load($id);
+        $guestPass = GuestPass::storage($this->entityTypeManager)->load($id);
         if ($guestPass) {
           $guestPass->delete();
           $this->messenger()->addStatus($this->t('Guest Pass successfully deleted.'));

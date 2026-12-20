@@ -2,8 +2,6 @@
 
 namespace Drupal\esn_membership_manager\Controller;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Database\Connection;
@@ -14,9 +12,9 @@ use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Site\Settings;
 use Drupal\esn_membership_manager\Config\MembershipSettings;
+use Drupal\esn_membership_manager\Entity\Application\Application;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
-use Drupal\esn_membership_manager\Entity\Application\ApplicationStorage;
-use Drupal\esn_membership_manager\Entity\GuestPass\GuestPassStorage;
+use Drupal\esn_membership_manager\Entity\GuestPass\GuestPass;
 use Drupal\esn_membership_manager\Service\AppleService;
 use Exception;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -30,18 +28,12 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 class AppleWalletController extends ControllerBase {
 
   protected AppleService $appleService;
-  protected ApplicationStorage $applicationStorage;
-  protected GuestPassStorage $guestPassStorage;
   protected Connection $database;
   protected MembershipSettings $membershipSettings;
   protected Settings $settings;
   protected FloodInterface $flood;
   protected LoggerChannelInterface $logger;
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function __construct(
     AppleService $appleService,
     EntityTypeManagerInterface $entityTypeManager,
@@ -51,15 +43,8 @@ class AppleWalletController extends ControllerBase {
     FloodInterface $flood,
     LoggerChannelFactoryInterface $loggerFactory,
   ) {
-    /** @var ApplicationStorage $applicationStorage */
-    $applicationStorage = $entityTypeManager->getStorage('membership_application');
-
-    /** @var GuestPassStorage $guestPassStorage */
-    $guestPassStorage = $entityTypeManager->getStorage('membership_guest');
-
     $this->appleService = $appleService;
-    $this->applicationStorage = $applicationStorage;
-    $this->guestPassStorage = $guestPassStorage;
+    $this->entityTypeManager = $entityTypeManager;
     $this->database = $database;
     $this->membershipSettings = new MembershipSettings($configFactory);
     $this->settings = $settings;
@@ -67,10 +52,6 @@ class AppleWalletController extends ControllerBase {
     $this->logger = $loggerFactory->get('esn_membership_manager');
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public static function create(ContainerInterface $container): self {
     /** @var AppleService $appleService */
     $appleService = $container->get('esn_membership_manager.apple_wallet_service');
@@ -127,10 +108,10 @@ class AppleWalletController extends ControllerBase {
     }
 
     if ($isESNcard) {
-      $application = $this->applicationStorage->getByESNcard($identifier);
+      $application = Application::storage($this->entityTypeManager)->getByESNcard($identifier);
     }
     elseif ($isPass) {
-      $application = $this->applicationStorage->getByPassToken($identifier);
+      $application = Application::storage($this->entityTypeManager)->getByPassToken($identifier);
     }
 
     if (empty($application)) {
@@ -170,7 +151,7 @@ class AppleWalletController extends ControllerBase {
   }
 
   protected function downloadGuest(string $identifier): Response {
-    $guestPass = $this->guestPassStorage->getByPassToken($identifier);
+    $guestPass = GuestPass::storage($this->entityTypeManager)->getByPassToken($identifier);
     $referer = $guestPass?->getReferer();
 
     if (empty($guestPass) || empty($referer)) {
@@ -322,6 +303,8 @@ class AppleWalletController extends ControllerBase {
     $updatedSerialNumbers = [];
     $latestUpdateTime = 0;
 
+    $applicationStorage = Application::storage($this->entityTypeManager);
+
     foreach ($registeredSerialNumbers as $serialNumber) {
       $isESNcard = str_starts_with($serialNumber, 'esncard-') == 1;
       $isPass = str_starts_with($serialNumber, 'free_pass-') == 1;
@@ -334,7 +317,7 @@ class AppleWalletController extends ControllerBase {
         str_replace('esncard-', '', $serialNumber) :
         str_replace('free_pass-', '', $serialNumber);
 
-      $pass = $this->applicationStorage->load($id);
+      $pass = $applicationStorage->load($id);
       if (empty($pass)) {
         continue;
       }
@@ -391,7 +374,7 @@ class AppleWalletController extends ControllerBase {
       'pass' => str_replace('free_pass-', '', $serialNumber),
     };
 
-    $pass = $this->applicationStorage->load($id);
+    $pass = Application::storage($this->entityTypeManager)->load($id);
 
     if (empty($pass)) {
       return new JsonResponse(['error' => 'Application not found.'], 404);

@@ -4,15 +4,12 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Service;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Database\Query\Insert;
 use Drupal\Core\Database\Query\SelectInterface;
 use Drupal\Core\Database\Query\Update;
 use Drupal\Core\Database\StatementInterface;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Routing\UrlGeneratorInterface;
 use Drupal\esn_membership_manager\Config\MembershipSettings;
@@ -34,6 +31,7 @@ use Exception;
  *
  * @covers       \Drupal\esn_membership_manager\Service\ESNcardService
  * @uses         \Drupal\esn_membership_manager\Config\MembershipSettings
+ * @uses         \Drupal\esn_membership_manager\Entity\Application\Application
  * @uses         \Drupal\esn_membership_manager\Mail\BacklogEmail
  * @uses         \Drupal\esn_membership_manager\Mail\CardAssignmentEmail
  * @uses         \Drupal\esn_membership_manager\Mail\MembershipEmailBase
@@ -67,16 +65,13 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     ]);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAddESNcardsValidationAndIssueDetection(): void {
     $configFactory = $this->getTestConfigFactory();
     $database = $this->createMock(Connection::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
     $applicationStorage = $this->createMock(ApplicationStorage::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $applicationStorage,
+    ]);
     $applicationStorage->method('getBacklogged')->willReturn([]);
 
     $loggerFactory = $this->getLoggerFactoryMock();
@@ -146,16 +141,13 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     $this->assertEquals(['issue' => 'duplicate', 'number' => '1234567ABCD'], $issues[3]);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAddESNcardsProcessesBacklog(): void {
     $configFactory = $this->getTestConfigFactory();
     $database = $this->createMock(Connection::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
     $applicationStorage = $this->createMock(ApplicationStorage::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $applicationStorage,
+    ]);
 
     $loggerFactory = $this->getLoggerFactoryMock();
     $stripeService = $this->createMock(MembershipStripeService::class);
@@ -240,9 +232,10 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
   public function testAssignESNcardNumberSuccess(): void {
     $configFactory = $this->getTestConfigFactory();
     $database = $this->createMock(Connection::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
     $applicationStorage = $this->createMock(ApplicationStorage::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $applicationStorage,
+    ]);
     $loggerFactory = $this->getLoggerFactoryMock();
 
     $select = $this->createMock(SelectInterface::class);
@@ -301,9 +294,10 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
   public function testAssignESNcardNumberNoCardsAvailableSendsEmailOnce(): void {
     $configFactory = $this->getTestConfigFactory();
     $database = $this->createMock(Connection::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
     $applicationStorage = $this->createMock(ApplicationStorage::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $applicationStorage,
+    ]);
 
     // First time running out of cards: countBacklogged is 0 -> sends email!
     $applicationStorage->method('countBacklogged')->willReturn(0);
@@ -353,9 +347,10 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
   public function testAssignESNcardNumberAlreadyBackloggedDoesNotResendEmail(): void {
     $configFactory = $this->getTestConfigFactory();
     $database = $this->createMock(Connection::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
     $applicationStorage = $this->createMock(ApplicationStorage::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $applicationStorage,
+    ]);
 
     // Already backlogged > 0 -> should NOT send email
     $applicationStorage->method('countBacklogged')->willReturn(3);
@@ -392,17 +387,14 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     $this->assertEquals('BACKLOGGED', $resultAuto);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAssignESNcardNumberThrowsOnDatabaseException(): void {
     $configFactory = $this->getTestConfigFactory();
     $database = $this->createMock(Connection::class);
     $database->method('select')->willThrowException(new Exception('Connection lost'));
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->willReturn($this->createMock(ApplicationStorage::class));
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->createMock(ApplicationStorage::class),
+    ]);
 
     $logger = $this->createMock(LoggerChannelInterface::class);
     $logger->expects($this->once())
@@ -429,18 +421,15 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     $service->assignESNcardNumber($app, FALSE);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testPostAssignmentSkipsWhenBacklogged(): void {
     $configFactory = $this->getTestConfigFactory([
       'switch_weeztix' => TRUE,
       'switch_google_sheets' => TRUE,
     ]);
     $database = $this->createMock(Connection::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->willReturn($this->createMock(ApplicationStorage::class));
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->createMock(ApplicationStorage::class),
+    ]);
     $loggerFactory = $this->getLoggerFactoryMock();
 
     $stripeService = $this->createMock(MembershipStripeService::class);
@@ -470,10 +459,6 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     $this->assertTrue(TRUE);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testPostAssignmentExecutesAllIntegrationsForStripe(): void {
     $configFactory = $this->getTestConfigFactory([
       'switch_weeztix' => TRUE,
@@ -483,8 +468,9 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
       'switch_apple_wallet' => TRUE,
     ]);
     $database = $this->createMock(Connection::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->willReturn($this->createMock(ApplicationStorage::class));
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->createMock(ApplicationStorage::class),
+    ]);
     $loggerFactory = $this->getLoggerFactoryMock();
 
     $stripeService = $this->createMock(MembershipStripeService::class);
@@ -549,17 +535,14 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     $service->postAssignment($app, FALSE);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testPostAssignmentManualPaymentSetsManualMop(): void {
     $configFactory = $this->getTestConfigFactory([
       'switch_google_sheets' => TRUE,
     ]);
     $database = $this->createMock(Connection::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->willReturn($this->createMock(ApplicationStorage::class));
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->createMock(ApplicationStorage::class),
+    ]);
     $loggerFactory = $this->getLoggerFactoryMock();
 
     $stripeService = $this->createMock(MembershipStripeService::class);
@@ -607,16 +590,13 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     $service->postAssignment($app, TRUE);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAddESNcardsHandlesDatabaseExceptionOnInsert(): void {
     $configFactory = $this->getTestConfigFactory();
     $database = $this->createMock(Connection::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
     $applicationStorage = $this->createMock(ApplicationStorage::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $applicationStorage,
+    ]);
     $applicationStorage->method('getBacklogged')->willReturn([]);
 
     $select = $this->createMock(SelectInterface::class);
@@ -659,16 +639,13 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     $this->assertEquals(['issue' => 'database', 'number' => '1234567ABCD'], $issues[0]);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAddESNcardsSlicesBacklogWhenApplicationsExceedInsertedCount(): void {
     $configFactory = $this->getTestConfigFactory();
     $database = $this->createMock(Connection::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
     $applicationStorage = $this->createMock(ApplicationStorage::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $applicationStorage,
+    ]);
 
     $selectDup = $this->createMock(SelectInterface::class);
     $countQuery = $this->createMock(SelectInterface::class);
@@ -742,16 +719,13 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     $this->assertEmpty($issues);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAddESNcardsHandlesApplicationUpdateExceptionRollsBackAndLogs(): void {
     $configFactory = $this->getTestConfigFactory();
     $database = $this->createMock(Connection::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
     $applicationStorage = $this->createMock(ApplicationStorage::class);
-    $entityTypeManager->method('getStorage')->with('membership_application')->willReturn($applicationStorage);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $applicationStorage,
+    ]);
 
     $selectDup = $this->createMock(SelectInterface::class);
     $countQuery = $this->createMock(SelectInterface::class);
@@ -819,17 +793,14 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     $this->assertEmpty($issues);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testPostAssignmentStripePriceFalsySetsUnknownPrice(): void {
     $configFactory = $this->getTestConfigFactory([
       'switch_google_sheets' => TRUE,
     ]);
     $database = $this->createMock(Connection::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->willReturn($this->createMock(ApplicationStorage::class));
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->createMock(ApplicationStorage::class),
+    ]);
     $loggerFactory = $this->getLoggerFactoryMock();
 
     $stripeService = $this->createMock(MembershipStripeService::class);
@@ -877,17 +848,14 @@ class ESNcardServiceTest extends MembershipManagerTestCase {
     $service->postAssignment($app, FALSE);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testPostAssignmentStripePriceThrowsExceptionSetsUnknownPrice(): void {
     $configFactory = $this->getTestConfigFactory([
       'switch_google_sheets' => TRUE,
     ]);
     $database = $this->createMock(Connection::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->willReturn($this->createMock(ApplicationStorage::class));
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->createMock(ApplicationStorage::class),
+    ]);
     $loggerFactory = $this->getLoggerFactoryMock();
 
     $stripeService = $this->createMock(MembershipStripeService::class);

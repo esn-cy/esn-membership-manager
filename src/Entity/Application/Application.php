@@ -5,14 +5,17 @@ namespace Drupal\esn_membership_manager\Entity\Application;
 use Drupal;
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Entity\EntityStorageInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\esn_membership_manager\Config\MembershipSettings;
-use Drupal\esn_membership_manager\Entity\GuestPass\GuestPassStorage;
+use Drupal\esn_membership_manager\Entity\GuestPass\GuestPass;
 use Drupal\esn_membership_manager\Service\FileService;
 use Drupal\esn_membership_manager\Service\GoogleService;
 use Drupal\esn_membership_manager\Service\MembershipStripeService;
 use Drupal\esn_membership_manager\Utility\ApprovalStatuses;
 use Drupal\file\FileInterface;
+use Drupal\omnia\Attribute\EnumBackedEntity;
 use Drupal\omnia\Entity\EnumBackedEntityBase;
 use Exception;
 
@@ -31,7 +34,23 @@ use Exception;
  * fieldable = TRUE,
  * )
  */
+#[EnumBackedEntity(
+  id: 'membership_application',
+  label: new TranslatableMarkup('Membership Application'),
+  handlers: [
+    'storage' => ApplicationStorage::class,
+    'access' => ApplicationAccess::class,
+  ]
+)]
 class Application extends EnumBackedEntityBase implements ApplicationInterface {
+
+  public static function storage(
+    EntityTypeManagerInterface|null $entityTypeManager = NULL,
+  ): ApplicationStorageInterface {
+    $storage = parent::storage($entityTypeManager);
+    assert($storage instanceof ApplicationStorageInterface);
+    return $storage;
+  }
 
   /**
    * {@inheritdoc}
@@ -42,8 +61,7 @@ class Application extends EnumBackedEntityBase implements ApplicationInterface {
 
     $membershipSettings = new MembershipSettings(Drupal::configFactory());
     $database = Drupal::database();
-    /** @var GuestPassStorage $guestPassStorage */
-    $guestPassStorage = Drupal::entityTypeManager()->getStorage('membership_guest');
+    $guestPassStorage = GuestPass::storage();
     /** @var LoggerChannelInterface $logger */
     $logger = Drupal::service('logger.factory')->get('esn_membership_manager');
     /** @var FileService $fileService */

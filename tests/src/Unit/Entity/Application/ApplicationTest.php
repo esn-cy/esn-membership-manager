@@ -121,9 +121,10 @@ class ApplicationTest extends MembershipManagerTestCase {
     $guestPassStorage = $this->createMock(GuestPassStorage::class);
     $guestPassStorage->method('getByReferrerID')->with('42')->willReturn([]);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_guest' => $guestPassStorage,
+    ]);
     $entityTypeManager->method('getDefinition')->with('membership_application')->willReturn($entityType);
-    $entityTypeManager->method('getStorage')->with('membership_guest')->willReturn($guestPassStorage);
     $this->container->set('entity_type.manager', $entityTypeManager);
 
     $statusDoc = $this->createMock(FileInterface::class);
@@ -209,9 +210,10 @@ class ApplicationTest extends MembershipManagerTestCase {
     $guestPassStorage = $this->createMock(GuestPassStorage::class);
     $guestPassStorage->method('getByReferrerID')->with('84')->willReturn([]);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_guest' => $guestPassStorage,
+    ]);
     $entityTypeManager->method('getDefinition')->with('membership_application')->willReturn($entityType);
-    $entityTypeManager->method('getStorage')->with('membership_guest')->willReturn($guestPassStorage);
     $this->container->set('entity_type.manager', $entityTypeManager);
 
     $application = $this->getMockBuilder(Application::class)
@@ -280,9 +282,10 @@ class ApplicationTest extends MembershipManagerTestCase {
     $guestPassStorage = $this->createMock(GuestPassStorage::class);
     $guestPassStorage->method('getByReferrerID')->with('99')->willReturn([]);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_guest' => $guestPassStorage,
+    ]);
     $entityTypeManager->method('getDefinition')->with('membership_application')->willReturn($entityType);
-    $entityTypeManager->method('getStorage')->with('membership_guest')->willReturn($guestPassStorage);
     $this->container->set('entity_type.manager', $entityTypeManager);
 
     $application = $this->getMockBuilder(Application::class)
@@ -355,9 +358,10 @@ class ApplicationTest extends MembershipManagerTestCase {
     $entityType->method('getListCacheTags')->willReturn([]);
     $storage->method('getEntityType')->willReturn($entityType);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_guest' => $guestPassStorage,
+    ]);
     $entityTypeManager->method('getDefinition')->with('membership_application')->willReturn($entityType);
-    $entityTypeManager->method('getStorage')->with('membership_guest')->willReturn($guestPassStorage);
     $this->container->set('entity_type.manager', $entityTypeManager);
 
     $application = $this->getMockBuilder(Application::class)
@@ -435,9 +439,10 @@ class ApplicationTest extends MembershipManagerTestCase {
     $entityType->method('getListCacheTags')->willReturn([]);
     $storage->method('getEntityType')->willReturn($entityType);
 
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_guest' => $guestPassStorage,
+    ]);
     $entityTypeManager->method('getDefinition')->with('membership_application')->willReturn($entityType);
-    $entityTypeManager->method('getStorage')->with('membership_guest')->willReturn($guestPassStorage);
     $this->container->set('entity_type.manager', $entityTypeManager);
 
     $application = $this->getMockBuilder(Application::class)

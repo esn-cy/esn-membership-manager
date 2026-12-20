@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Controller;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Routing\TrustedRedirectResponse;
@@ -24,6 +22,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * @covers \Drupal\esn_membership_manager\Controller\GoogleWalletController
+ * @uses   \Drupal\esn_membership_manager\Entity\Application\Application
+ * @uses   \Drupal\esn_membership_manager\Entity\GuestPass\GuestPass
  * @group esn_membership_manager
  */
 class GoogleWalletControllerTest extends MembershipManagerTestCase {
@@ -45,23 +45,14 @@ class GoogleWalletControllerTest extends MembershipManagerTestCase {
     $this->applicationStorage = $this->createMock(ApplicationStorage::class);
     $this->guestPassStorage = $this->createMock(GuestPassStorage::class);
 
-    $this->entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $this->entityTypeManager->method('getStorage')
-      ->willReturnCallback(function ($id) {
-        return match ($id) {
-          'membership_application' => $this->applicationStorage,
-          'membership_guest' => $this->guestPassStorage,
-          default => NULL,
-        };
-      });
+    $this->entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+      'membership_guest' => $this->guestPassStorage,
+    ]);
 
     $this->logger = $this->createMock(LoggerChannelInterface::class);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testCreate(): void {
     $loggerFactory = $this->getLoggerFactoryMock($this->logger);
 
@@ -80,10 +71,6 @@ class GoogleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertInstanceOf(GoogleWalletController::class, $controller);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAddToWalletEmptyIdentifierThrows400(): void {
     $controller = new GoogleWalletController(
       $this->googleService,
@@ -96,10 +83,6 @@ class GoogleWalletControllerTest extends MembershipManagerTestCase {
     $controller->addToWallet('');
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAddToWalletInvalidIdentifierThrows400(): void {
     $controller = new GoogleWalletController(
       $this->googleService,
@@ -112,10 +95,6 @@ class GoogleWalletControllerTest extends MembershipManagerTestCase {
     $controller->addToWallet('invalid_identifier');
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAddToWalletESNcardNotFoundThrows404(): void {
     // Valid ESNcard format: 7 digits + 3 uppercase letters + 1 uppercase or digit
     $cardNumber = '1234567ABCD';
@@ -135,10 +114,6 @@ class GoogleWalletControllerTest extends MembershipManagerTestCase {
     $controller->addToWallet($cardNumber);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAddToWalletPassNotFoundThrows404(): void {
     // 32-char hex pass token
     $passToken = str_repeat('A', 32);
@@ -158,10 +133,6 @@ class GoogleWalletControllerTest extends MembershipManagerTestCase {
     $controller->addToWallet($passToken);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAddToWalletESNcardSuccess(): void {
     $cardNumber = '1234567ABCD';
     $app = $this->createMock(ApplicationInterface::class);
@@ -187,10 +158,6 @@ class GoogleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('https://pay.google.com/gp/v/save/jwt_esncard', $response->getTargetUrl());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAddToWalletPassSuccess(): void {
     $passToken = str_repeat('B', 32);
     $app = $this->createMock(ApplicationInterface::class);
@@ -216,10 +183,6 @@ class GoogleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('https://pay.google.com/gp/v/save/jwt_freepass', $response->getTargetUrl());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAddToWalletGenerationFailureThrows500(): void {
     $cardNumber = '1234567ABCD';
     $app = $this->createMock(ApplicationInterface::class);
@@ -249,10 +212,6 @@ class GoogleWalletControllerTest extends MembershipManagerTestCase {
     $controller->addToWallet($cardNumber);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAddGuestPassNotFoundThrows404(): void {
     // Guest token: GUEST + 27 hex chars
     $guestToken = 'GUEST' . str_repeat('F', 27);
@@ -273,10 +232,6 @@ class GoogleWalletControllerTest extends MembershipManagerTestCase {
     $controller->addToWallet($guestToken);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAddGuestReferrerNotFoundThrows404(): void {
     $guestToken = 'GUEST' . str_repeat('E', 27);
     $guestPass = $this->createMock(GuestPassInterface::class);
@@ -298,10 +253,6 @@ class GoogleWalletControllerTest extends MembershipManagerTestCase {
     $controller->addToWallet($guestToken);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAddGuestSuccess(): void {
     $guestToken = 'GUEST' . str_repeat('D', 27);
     $referer = $this->createMock(ApplicationInterface::class);
@@ -329,10 +280,6 @@ class GoogleWalletControllerTest extends MembershipManagerTestCase {
     $this->assertEquals('https://pay.google.com/gp/v/save/jwt_guest', $response->getTargetUrl());
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function testAddGuestServiceExceptionThrows500(): void {
     $guestToken = 'GUEST' . str_repeat('D', 27);
     $referer = $this->createMock(ApplicationInterface::class);

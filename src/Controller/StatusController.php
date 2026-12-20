@@ -2,16 +2,14 @@
 
 namespace Drupal\esn_membership_manager\Controller;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Action\ActionInterface;
 use Drupal\Core\Action\ActionManager;
 use Drupal\Core\Controller\ControllerBase;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\esn_membership_manager\Entity\Application\Application;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
-use Drupal\esn_membership_manager\Entity\Application\ApplicationStorage;
 use Drupal\esn_membership_manager\Utility\ApprovalStatuses;
 use Exception;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -21,30 +19,19 @@ use Symfony\Component\HttpFoundation\Request;
 class StatusController extends ControllerBase {
 
   protected ActionManager $actionManager;
-  protected ApplicationStorage $applicationStorage;
   protected LoggerChannelInterface $logger;
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function __construct(
     ActionManager $actionManager,
     EntityTypeManagerInterface $entityTypeManager,
     LoggerChannelFactoryInterface $loggerFactory,
   ) {
-    /** @var ApplicationStorage $applicationStorage */
-    $applicationStorage = $entityTypeManager->getStorage('membership_application');
 
     $this->actionManager = $actionManager;
-    $this->applicationStorage = $applicationStorage;
+    $this->entityTypeManager = $entityTypeManager;
     $this->logger = $loggerFactory->get('esn_membership_manager');
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public static function create(ContainerInterface $container): self {
     /** @var ActionManager $actionManager */
     $actionManager = $container->get('plugin.manager.action');
@@ -142,10 +129,10 @@ class StatusController extends ControllerBase {
         }
 
         if ($isESNcard) {
-          $application = $this->applicationStorage->getByESNcard($identifier);
+          $application = Application::storage($this->entityTypeManager)->getByESNcard($identifier);
         }
         elseif ($isPass) {
-          $application = $this->applicationStorage->getByPassToken($identifier);
+          $application = Application::storage($this->entityTypeManager)->getByPassToken($identifier);
         }
       }
       else {
@@ -153,7 +140,7 @@ class StatusController extends ControllerBase {
           return new JsonResponse(['status' => 'error', 'message' => 'An invalid ID was provided.'], 400);
         }
 
-        $application = $this->applicationStorage->load($applicationID);
+        $application = Application::storage($this->entityTypeManager)->load($applicationID);
       }
     }
     catch (Exception $e) {

@@ -2,8 +2,6 @@
 
 namespace Drupal\esn_membership_manager\Controller;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Datetime\DrupalDateTime;
@@ -12,7 +10,7 @@ use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\Core\Url;
 use Drupal\esn_membership_manager\Config\MembershipSettings;
-use Drupal\esn_membership_manager\Entity\Application\ApplicationStorage;
+use Drupal\esn_membership_manager\Entity\Application\Application;
 use Drupal\omnia\Controller\GoogleAuthControllerBase;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -20,14 +18,9 @@ use Symfony\Component\HttpFoundation\Request;
 
 class GoogleAuthController extends GoogleAuthControllerBase {
 
-  protected ApplicationStorage $applicationStorage;
   protected Connection $database;
   protected MembershipSettings $membershipSettings;
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function __construct(
     EntityTypeManagerInterface $entityTypeManager,
     Connection $database,
@@ -36,18 +29,11 @@ class GoogleAuthController extends GoogleAuthControllerBase {
   ) {
     parent::__construct($loggerFactory);
 
-    /** @var ApplicationStorage $applicationStorage */
-    $applicationStorage = $entityTypeManager->getStorage('membership_application');
-
-    $this->applicationStorage = $applicationStorage;
+    $this->entityTypeManager = $entityTypeManager;
     $this->database = $database;
     $this->membershipSettings = new MembershipSettings($configFactory);
   }
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public static function create(ContainerInterface $container): self {
     /** @var EntityTypeManagerInterface $entityTypeManager */
     $entityTypeManager = $container->get('entity_type.manager');
@@ -89,7 +75,7 @@ class GoogleAuthController extends GoogleAuthControllerBase {
   ): RedirectResponse {
     $type = $stateData['type'] ?? 'login';
     $session = $request->getSession();
-    $emailExists = $this->applicationStorage->countByEmail($email) > 0;
+    $emailExists = Application::storage($this->entityTypeManager)->countByEmail($email) > 0;
 
     switch ($type) {
       case 'login':

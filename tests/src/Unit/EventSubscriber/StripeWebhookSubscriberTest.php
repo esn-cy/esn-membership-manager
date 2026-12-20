@@ -7,6 +7,7 @@ namespace Drupal\Tests\esn_membership_manager\Unit\EventSubscriber;
 use Drupal\Core\Action\ActionManager;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
+use Drupal\esn_membership_manager\Entity\Application\Application;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationInterface;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationStorage;
 use Drupal\esn_membership_manager\EventSubscriber\StripeWebhookSubscriber;
@@ -18,15 +19,18 @@ use Drupal\Tests\esn_membership_manager\Unit\MembershipManagerTestCase;
 use Exception;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use Stripe\Event;
 
 /**
  * @covers       \Drupal\esn_membership_manager\EventSubscriber\StripeWebhookSubscriber
+ * @uses         \Drupal\esn_membership_manager\Entity\Application\Application
  * @group esn_membership_manager
  * @noinspection PhpUnnecessaryFullyQualifiedNameInspection
  */
 #[CoversClass(StripeWebhookSubscriber::class)]
+#[UsesClass(Application::class)]
 #[Group('esn_membership_manager')]
 class StripeWebhookSubscriberTest extends MembershipManagerTestCase {
 
@@ -45,11 +49,10 @@ class StripeWebhookSubscriberTest extends MembershipManagerTestCase {
       ->with('esn_membership_manager_mark_paid')
       ->willReturn($this->markApplicationAsPaid);
 
-    $this->entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
     $this->applicationStorage = $this->createMock(ApplicationStorage::class);
-    $this->entityTypeManager->method('getStorage')
-      ->with('membership_application')
-      ->willReturn($this->applicationStorage);
+    $this->entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+    ]);
 
     $this->logger = $this->createMock(LoggerChannelInterface::class);
   }

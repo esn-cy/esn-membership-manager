@@ -2,8 +2,6 @@
 
 namespace Drupal\esn_membership_manager\Service;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Database\Connection;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
@@ -11,9 +9,9 @@ use Drupal\Core\Logger\LoggerChannelFactoryInterface;
 use Drupal\Core\Logger\LoggerChannelInterface;
 use Drupal\Core\Url;
 use Drupal\esn_membership_manager\Config\MembershipSettings;
+use Drupal\esn_membership_manager\Entity\Application\Application;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationInterface;
-use Drupal\esn_membership_manager\Entity\Application\ApplicationStorage;
 use Drupal\esn_membership_manager\Mail\BacklogEmail;
 use Drupal\esn_membership_manager\Mail\CardAssignmentEmail;
 use Drupal\omnia\Service\EmailService;
@@ -23,17 +21,13 @@ class ESNcardService {
 
   protected MembershipSettings $membershipSettings;
   protected Connection $database;
-  protected ApplicationStorage $applicationStorage;
+  protected EntityTypeManagerInterface $entityTypeManager;
   protected LoggerChannelInterface $logger;
   protected MembershipStripeService $stripeService;
   protected EmailService $emailService;
   protected WeeztixService $weeztixService;
   protected GoogleService $googleService;
 
-  /**
-   * @throws InvalidPluginDefinitionException
-   * @throws PluginNotFoundException
-   */
   public function __construct(
     ConfigFactoryInterface $configFactory,
     Connection $database,
@@ -44,12 +38,9 @@ class ESNcardService {
     WeeztixService $weeztixService,
     GoogleService $googleService,
   ) {
-    /** @var ApplicationStorage $applicationStorage */
-    $applicationStorage = $entityTypeManager->getStorage('membership_application');
-
     $this->membershipSettings = new MembershipSettings($configFactory);
     $this->database = $database;
-    $this->applicationStorage = $applicationStorage;
+    $this->entityTypeManager = $entityTypeManager;
     $this->logger = $loggerFactory->get('esn_membership_manager');
     $this->stripeService = $stripeService;
     $this->emailService = $emailService;
@@ -110,7 +101,7 @@ class ESNcardService {
       }
     }
 
-    $applications = $this->applicationStorage->getBacklogged();
+    $applications = Application::storage($this->entityTypeManager)->getBacklogged();
 
     if (!empty($applications)) {
       $insertedCount = count($cardNumbers) - count($issues);
@@ -175,7 +166,7 @@ class ESNcardService {
     }
 
     if (empty($nextNumber)) {
-      $alreadyBacklogged = $this->applicationStorage->countBacklogged() > 0;
+      $alreadyBacklogged = Application::storage($this->entityTypeManager)->countBacklogged() > 0;
 
       if (!$alreadyBacklogged) {
         $email = new BacklogEmail();

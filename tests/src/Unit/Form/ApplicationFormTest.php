@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\esn_membership_manager\Unit\Form;
 
-use Drupal\Component\Plugin\Exception\InvalidPluginDefinitionException;
 use Drupal\Component\Plugin\Exception\PluginException;
-use Drupal\Component\Plugin\Exception\PluginNotFoundException;
 use Drupal\Component\Render\MarkupInterface;
 use Drupal\Core\Action\ActionManager;
 use Drupal\Core\Ajax\AjaxResponse;
@@ -17,7 +15,6 @@ use Drupal\Core\Database\Query\Update;
 use Drupal\Core\Database\StatementInterface;
 use Drupal\Core\Entity\EntityConstraintViolationList;
 use Drupal\Core\Entity\EntityStorageInterface;
-use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Extension\Extension;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Form\FormState;
@@ -63,6 +60,7 @@ use Symfony\Component\Validator\ConstraintViolationInterface;
  * @uses         \Drupal\esn_membership_manager\Utility\Nationalities
  * @uses         \Drupal\esn_membership_manager\Utility\MobilityStatuses
  * @uses         \Drupal\esn_membership_manager\Utility\ApprovalStatuses
+ * @uses         \Drupal\esn_membership_manager\Entity\Application\Application
  * @uses         \Drupal\esn_membership_manager\Entity\Application\ApplicationField
  * @uses         \Drupal\esn_membership_manager\Mail\BothConfirmationEmail
  * @uses         \Drupal\esn_membership_manager\Mail\PassConfirmationEmail
@@ -95,9 +93,7 @@ class ApplicationFormTest extends MembershipManagerTestCase {
   private ApplicationForm $form;
 
   /**
-   * @throws InvalidPluginDefinitionException
    * @throws PluginException
-   * @throws PluginNotFoundException
    * @throws Exception
    */
   protected function setUp(): void {
@@ -114,14 +110,10 @@ class ApplicationFormTest extends MembershipManagerTestCase {
 
     $this->applicationStorage = $this->createMock(ApplicationStorage::class);
     $this->organisationStorage = $this->createMock(EntityStorageInterface::class);
-    $entityTypeManager = $this->createMock(EntityTypeManagerInterface::class);
-    $entityTypeManager->method('getStorage')->willReturnCallback(function ($type) {
-      return match ($type) {
-        'membership_application' => $this->applicationStorage,
-        'esn_organisation' => $this->organisationStorage,
-        default => NULL,
-      };
-    });
+    $entityTypeManager = $this->createEntityTypeManagerMock([
+      'membership_application' => $this->applicationStorage,
+      'esn_organisation' => $this->organisationStorage,
+    ]);
 
     $httpClient = $this->createMock(Client::class);
     $this->fileService = $this->createMock(FileService::class);
@@ -255,9 +247,7 @@ class ApplicationFormTest extends MembershipManagerTestCase {
   }
 
   /**
-   * @throws InvalidPluginDefinitionException
    * @throws PluginException
-   * @throws PluginNotFoundException
    */
   public function testCreate(): void {
     $instance = ApplicationForm::create($this->container);

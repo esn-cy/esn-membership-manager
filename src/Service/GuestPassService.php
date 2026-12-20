@@ -13,14 +13,14 @@ use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\esn_membership_manager\Config\MembershipSettings;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationField;
 use Drupal\esn_membership_manager\Entity\Application\ApplicationInterface;
+use Drupal\esn_membership_manager\Entity\GuestPass\GuestPass;
 use Drupal\esn_membership_manager\Entity\GuestPass\GuestPassField;
-use Drupal\esn_membership_manager\Entity\GuestPass\GuestPassStorage;
 use Drupal\esn_membership_manager\Plugin\Action\ApproveGuestPass;
 use Exception;
 
 class GuestPassService {
 
-  protected GuestPassStorage $guestPassStorage;
+  protected EntityTypeManagerInterface $entityTypeManager;
   protected MembershipSettings $membershipSettings;
   protected ApproveGuestPass $approveGuestPass;
 
@@ -34,13 +34,10 @@ class GuestPassService {
     ConfigFactoryInterface $configFactory,
     ActionManager $actionManager,
   ) {
-    /** @var GuestPassStorage $guestPassStorage */
-    $guestPassStorage = $entityTypeManager->getStorage('membership_guest');
-
     /** @var ApproveGuestPass $approveGuestPass */
     $approveGuestPass = $actionManager->createInstance('esn_membership_manager_approve_guest');
 
-    $this->guestPassStorage = $guestPassStorage;
+    $this->entityTypeManager = $entityTypeManager;
     $this->membershipSettings = new MembershipSettings($configFactory);
     $this->approveGuestPass = $approveGuestPass;
   }
@@ -56,7 +53,9 @@ class GuestPassService {
     string $email,
     string $reason,
   ): void {
-    $guestPass = $this->guestPassStorage->create();
+    $guestPassStorage = GuestPass::storage($this->entityTypeManager);
+
+    $guestPass = $guestPassStorage->create();
     $guestPass->setValue(GuestPassField::RefererID, $referrer->id());
     $guestPass->setValue(GuestPassField::Name, $name);
     $guestPass->setValue(GuestPassField::Surname, $surname);
@@ -84,14 +83,14 @@ class GuestPassService {
     $automaticallyApproved = TRUE;
     if ($specialMode) {
       if (!empty($perPersonLimit)) {
-        $activePasses = $this->guestPassStorage->getActiveByReferrerID($referrer->id());
+        $activePasses = $guestPassStorage->getActiveByReferrerID($referrer->id());
         if (count($activePasses) >= $perPersonLimit) {
           $automaticallyApproved = FALSE;
         }
       }
 
       if (!empty($concurrentLimit)) {
-        $activePasses = $this->guestPassStorage->getActive($interval ?? 'P7D');
+        $activePasses = $guestPassStorage->getActive($interval ?? 'P7D');
 
         $specialConcurrent = array_filter($activePasses, function ($activePass) {
           $mobilityStatus = $activePass->getReferer()->getValue(ApplicationField::MobilityStatus);
@@ -104,7 +103,7 @@ class GuestPassService {
       }
     }
     else {
-      if ($this->guestPassStorage->countDuplicates(
+      if ($guestPassStorage->countDuplicates(
           $name,
           $surname,
           $email,
