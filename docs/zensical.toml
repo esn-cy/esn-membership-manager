@@ -1,0 +1,8 @@
+[project]
+site_url = "https://docs.esncy.org/esn-membership-manager/"
+site_name = "ESN Membership Manager"
+site_description = "Documentation, API reference, and test coverage for ESN Membership Manager."
+site_author = "ESN Cyprus"
+copyright = "Copyright &copy; 2026 ESN Cyprus"
+repo_url = "https://github.com/esn-cy/ESN-Membership-Manager"
+repo_name = "esn-cy/esn-membership-manager"

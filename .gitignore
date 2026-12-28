@@ -11,6 +11,15 @@ composer.phar
 *.log
 .phpcs-cache
 
+# Documentation build artefacts
+/docs/docs/
+/docs/site/
+/docs/.wiki/
+/docs/.phpdoc/
+/docs/.cache/
+/docs/phpdoc.phar
+/docs/.zensical.build.toml
+
 # IDE & editors
 .idea/
 .vscode/
