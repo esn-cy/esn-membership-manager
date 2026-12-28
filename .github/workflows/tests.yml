@@ -69,7 +69,7 @@ jobs:
       - name: Install Composer dependencies
         run: |
           composer require --dev --no-update "drupal/core:${{ matrix.drupal-constraint }}" "drupal/core-dev:${{ matrix.drupal-constraint }}"
-          composer update --prefer-dist --no-progress --no-interaction --optimize-autoloader
+          composer update --prefer-dist --no-progress --no-interaction --optimize-autoloader ${{ matrix.drupal-version == '10' && '--no-blocking' || '' }}
 
       - name: Run PHPUnit tests
         env:
